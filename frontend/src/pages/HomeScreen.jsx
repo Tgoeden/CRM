@@ -5,6 +5,9 @@ import { Phone, MessageCircle, Users } from "lucide-react";
 const BROKER_PHONE = "970-405-8228";
 const BROKER_NAME = "Tim";
 
+// Approved backseat POV image - white leather, country road through windshield
+const backseatImage = "https://customer-assets.emergentagent.com/job_clientdealcard/artifacts/galhivow_ChatGPT%20Image%20Jan%206%2C%202026%2C%2002_52_05%20PM.png";
+
 const HomeScreen = () => {
   const navigate = useNavigate();
 
@@ -12,179 +15,263 @@ const HomeScreen = () => {
     window.location.href = `tel:${BROKER_PHONE}`;
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut",
-      },
-    },
-  };
-
   return (
-    <div className="min-h-screen bg-vest-black flex flex-col">
-      {/* Main Content Container - Mobile first, centered on desktop */}
-      <div className="w-full max-w-md mx-auto flex flex-col min-h-screen px-6 py-8">
-        <motion.div
-          className="flex-1 flex flex-col"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
+    <div className="min-h-screen relative overflow-hidden bg-black">
+      
+      {/* FULL BACKSEAT POV BACKGROUND */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ 
+          backgroundImage: `url(${backseatImage})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center center",
+        }}
+      />
+
+      {/* Very subtle vignette for depth */}
+      <div 
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.2) 100%)",
+        }}
+      />
+
+      {/* Text directly on the radio/infotainment screen */}
+      <div 
+        className="absolute pointer-events-none flex flex-col items-center justify-center"
+        style={{
+          top: "31%",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "220px",
+          height: "60px",
+        }}
+      >
+        <p className="font-heading text-base font-bold text-green-400 mb-2 text-center" style={{ textShadow: "0 0 10px rgba(74,222,128,0.7)" }}>
+          You're in control of this deal.
+        </p>
+        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-green-400/90 font-mono">
+          <span>● Your pace</span>
+          <span>● No pressure</span>
+          <span>● Real answers</span>
+        </div>
+      </div>
+
+      {/* Orange ambient lighting on edges */}
+      <div className="absolute left-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/25 to-transparent" />
+      <div className="absolute right-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/25 to-transparent" />
+
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 w-full max-w-md mx-auto flex flex-col min-h-screen px-5 py-4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        {/* Header */}
+        <header className="text-center mb-2">
+          <h1 
+            className="font-heading text-2xl font-bold text-white tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+            data-testid="brand-title"
+          >
+            The VEST
+          </h1>
+          <p className="text-white/95 text-xs font-body drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
+            A better way to buy a car.
+          </p>
+        </header>
+
+        {/* SPACER - Let the windshield/mountain view and radio screen show */}
+        <div className="flex-1 min-h-[280px]" />
+
+        {/* Just Researching - Extra 3D Button */}
+        <button
+          onClick={() => navigate("/just-researching")}
+          className="w-full text-left rounded-2xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
+          style={{ 
+            background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+            border: "1px solid rgba(100,100,100,0.3)",
+            borderTop: "1px solid rgba(120,120,120,0.4)",
+            borderBottom: "none",
+            boxShadow: `
+              0 8px 0 #000,
+              0 10px 0 rgba(30,30,30,0.8),
+              0 12px 24px rgba(0,0,0,0.6),
+              inset 0 2px 0 rgba(255,255,255,0.1),
+              inset 0 -2px 4px rgba(0,0,0,0.4)
+            `,
+          }}
+          data-testid="just-researching-btn"
         >
-          {/* Header / Branding */}
-          <motion.header variants={itemVariants} className="text-center mb-8">
-            <h1 
-              className="font-heading text-4xl md:text-5xl font-bold text-white tracking-tight"
-              data-testid="brand-title"
-            >
-              The VEST
-            </h1>
-            <p className="text-vest-gray mt-2 text-base font-body">
-              A better way to buy a car.
-            </p>
-          </motion.header>
+          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            Just Researching
+          </span>
+          <span className="text-white/60 text-xs font-body ml-2">
+            – no pressure
+          </span>
+        </button>
 
-          {/* Value Proposition Card */}
-          <motion.div 
-            variants={itemVariants}
-            className="value-card mb-6"
-            data-testid="value-proposition-card"
+        {/* SPACER */}
+        <div className="h-2" />
+
+        {/* Start My Search - Extra 3D Button */}
+        <button
+          onClick={() => navigate("/start-my-search")}
+          className="w-full text-left rounded-2xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
+          style={{ 
+            background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+            border: "1px solid rgba(100,100,100,0.3)",
+            borderTop: "1px solid rgba(120,120,120,0.4)",
+            borderBottom: "none",
+            boxShadow: `
+              0 8px 0 #000,
+              0 10px 0 rgba(30,30,30,0.8),
+              0 12px 24px rgba(0,0,0,0.6),
+              inset 0 2px 0 rgba(255,255,255,0.1),
+              inset 0 -2px 4px rgba(0,0,0,0.4)
+            `,
+          }}
+          data-testid="start-my-search-btn"
+        >
+          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            Start My Search
+          </span>
+          <span className="text-white/60 text-xs font-body ml-2">
+            – tell me what you want
+          </span>
+        </button>
+
+        {/* SPACER */}
+        <div className="h-2" />
+
+        {/* I'm Ready for Numbers - ORANGE Extra 3D Button */}
+        <button
+          onClick={() => navigate("/ready-for-numbers")}
+          className="w-full text-left rounded-2xl px-5 py-4.5 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
+          style={{ 
+            background: "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #e55d00 70%, #cc5200 100%)",
+            border: "1px solid rgba(255,200,150,0.3)",
+            borderTop: "1px solid rgba(255,220,180,0.4)",
+            borderBottom: "none",
+            boxShadow: `
+              0 8px 0 #8a3500,
+              0 10px 0 rgba(100,40,0,0.9),
+              0 12px 30px rgba(255,107,0,0.5),
+              0 16px 40px rgba(0,0,0,0.4),
+              inset 0 2px 0 rgba(255,255,255,0.3),
+              inset 0 -2px 6px rgba(0,0,0,0.2)
+            `,
+          }}
+          data-testid="ready-for-numbers-btn"
+        >
+          <span className="font-heading text-lg font-bold text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
+            I'm Ready for Numbers
+          </span>
+          <span className="text-white/90 text-xs font-body block mt-0.5">
+            Get real answers from {BROKER_NAME}
+          </span>
+        </button>
+
+        {/* SPACER */}
+        <div className="h-2" />
+
+        {/* Action Buttons Row - Extra 3D Style */}
+        <div className="flex gap-3 mb-4">
+          <button
+            onClick={handleCall}
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
+            style={{ 
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(100,100,100,0.3)",
+              borderTop: "1px solid rgba(120,120,120,0.4)",
+              boxShadow: `
+                0 6px 0 #000,
+                0 8px 0 rgba(30,30,30,0.8),
+                0 10px 16px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.1)
+              `,
+            }}
+            data-testid="call-tim-btn"
           >
-            <h2 className="font-heading text-xl md:text-2xl font-semibold text-white mb-4">
-              You're in control of this deal.
-            </h2>
-            <ul className="space-y-2 text-vest-gray font-body text-sm">
-              <li className="flex items-center gap-2">
-                <span className="text-vest-orange">•</span>
-                Move at your pace
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-vest-orange">•</span>
-                No pressure
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-vest-orange">•</span>
-                Real answers when you're ready
-              </li>
-            </ul>
-          </motion.div>
+            <Phone size={14} className="text-vest-orange" />
+            <span className="font-heading text-xs font-semibold text-vest-orange">
+              Call {BROKER_NAME}
+            </span>
+          </button>
 
-          {/* Entry Path Buttons */}
-          <motion.div variants={itemVariants} className="space-y-4 mb-8">
-            {/* Just Researching */}
-            <button
-              onClick={() => navigate("/just-researching")}
-              className="entry-button entry-button-secondary text-left"
-              data-testid="just-researching-btn"
-            >
-              <span className="font-heading text-lg font-semibold text-vest-orange block">
-                Just Researching
-              </span>
-              <span className="text-vest-gray text-sm font-body">
-                Learn how this works – no pressure
-              </span>
-            </button>
-
-            {/* Start My Search */}
-            <button
-              onClick={() => navigate("/start-my-search")}
-              className="entry-button entry-button-secondary text-left"
-              data-testid="start-my-search-btn"
-            >
-              <span className="font-heading text-lg font-semibold text-vest-orange block">
-                Start My Search
-              </span>
-              <span className="text-vest-gray text-sm font-body">
-                Tell me what you're looking for
-              </span>
-            </button>
-
-            {/* I'm Ready for Numbers - Primary CTA */}
-            <button
-              onClick={() => navigate("/ready-for-numbers")}
-              className="entry-button entry-button-primary text-left"
-              data-testid="ready-for-numbers-btn"
-            >
-              <span className="font-heading text-xl font-bold text-white block">
-                I'm Ready for Numbers
-              </span>
-              <span className="text-white/80 text-sm font-body">
-                Get real answers from {BROKER_NAME}
-              </span>
-            </button>
-          </motion.div>
-
-          {/* Action Buttons Row */}
-          <motion.div variants={itemVariants} className="flex gap-3 mb-8">
-            {/* Call Tim */}
-            <button
-              onClick={handleCall}
-              className="action-button flex items-center justify-center gap-2"
-              data-testid="call-tim-btn"
-            >
-              <Phone size={16} className="text-vest-orange" />
-              <span className="font-heading text-sm font-semibold text-vest-orange">
-                Call {BROKER_NAME}
-              </span>
-            </button>
-
-            {/* Message Tim */}
-            <button
-              onClick={() => navigate("/message")}
-              className="action-button flex items-center justify-center gap-2"
-              data-testid="message-tim-btn"
-            >
-              <MessageCircle size={16} className="text-vest-orange" />
-              <span className="font-heading text-sm font-semibold text-vest-orange">
-                Message {BROKER_NAME}
-              </span>
-            </button>
-
-            {/* Help Someone Buy Smarter (Referral) */}
-            <button
-              onClick={() => {/* Referral flow - Step 6 */}}
-              className="action-button flex flex-col items-center justify-center"
-              data-testid="referral-btn"
-            >
-              <Users size={16} className="text-vest-orange mb-1" />
-              <span className="font-heading text-xs font-semibold text-vest-orange text-center leading-tight">
-                Help Someone<br />Buy Smarter
-              </span>
-            </button>
-          </motion.div>
-
-          {/* Spacer */}
-          <div className="flex-1" />
-
-          {/* Footer / Attribution */}
-          <motion.footer 
-            variants={itemVariants}
-            className="text-center py-4"
-            data-testid="footer"
+          <button
+            onClick={() => navigate("/message")}
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
+            style={{ 
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(100,100,100,0.3)",
+              borderTop: "1px solid rgba(120,120,120,0.4)",
+              boxShadow: `
+                0 6px 0 #000,
+                0 8px 0 rgba(30,30,30,0.8),
+                0 10px 16px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.1)
+              `,
+            }}
+            data-testid="message-tim-btn"
           >
-            <p className="font-mono text-xs text-vest-gray/60 tracking-wider">
-              Built by InVested Partners
+            <MessageCircle size={14} className="text-vest-orange" />
+            <span className="font-heading text-xs font-semibold text-vest-orange">
+              Message {BROKER_NAME}
+            </span>
+          </button>
+
+          <button
+            onClick={() => {/* Referral flow - Step 6 */}}
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
+            style={{ 
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(100,100,100,0.3)",
+              borderTop: "1px solid rgba(120,120,120,0.4)",
+              boxShadow: `
+                0 6px 0 #000,
+                0 8px 0 rgba(30,30,30,0.8),
+                0 10px 16px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.1)
+              `,
+            }}
+            data-testid="referral-btn"
+          >
+            <Users size={14} className="text-vest-orange" />
+            <span className="font-heading text-xs font-semibold text-vest-orange">
+              Share
+            </span>
+          </button>
+        </div>
+
+        {/* SPACER */}
+        <div className="h-1" />
+
+        {/* Footer - Extra 3D style matching buttons */}
+        <footer className="text-center" data-testid="footer">
+          <div 
+            className="inline-block px-5 py-3 rounded-2xl"
+            style={{ 
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(255, 107, 0, 0.2)",
+              borderTop: "1px solid rgba(255, 107, 0, 0.3)",
+              boxShadow: `
+                0 5px 0 #000,
+                0 7px 0 rgba(30,30,30,0.8),
+                0 9px 14px rgba(0,0,0,0.4),
+                inset 0 2px 0 rgba(255,255,255,0.05)
+              `,
+            }}
+          >
+            <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
+              "Built by InVested Partners"
             </p>
-            <p className="font-mono text-xs text-vest-gray/60 tracking-wider">
+            <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
               aka The VEST
             </p>
-          </motion.footer>
-        </motion.div>
-      </div>
+          </div>
+        </footer>
+      </motion.div>
     </div>
   );
 };
