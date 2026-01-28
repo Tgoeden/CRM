@@ -24,41 +24,43 @@ const DesignMockup = () => {
       <div 
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.3) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.25) 100%)",
         }}
       />
 
       {/* Orange ambient lighting on edges */}
-      <div className="absolute left-0 top-[20%] bottom-[20%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
-      <div className="absolute right-0 top-[20%] bottom-[20%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
+      <div className="absolute left-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
+      <div className="absolute right-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
 
       {/* Content */}
       <motion.div 
-        className="relative z-10 w-full max-w-md mx-auto flex flex-col min-h-screen px-5 py-5"
+        className="relative z-10 w-full max-w-md mx-auto flex flex-col min-h-screen px-5 py-4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
-        {/* Header - Compact */}
-        <header className="text-center mb-3">
-          <h1 className="font-heading text-3xl font-bold text-white tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+        {/* Header - Small at very top */}
+        <header className="text-center mb-2">
+          <h1 className="font-heading text-2xl font-bold text-white tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
             The VEST
           </h1>
-          <p className="text-white/95 mt-1 text-sm font-body drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
+          <p className="text-white/95 text-xs font-body drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
             A better way to buy a car.
           </p>
         </header>
 
-        {/* Value Proposition - Compact */}
+        {/* SPACER - Let the windshield/mountain view show */}
+        <div className="flex-1 min-h-[180px]" />
+
+        {/* Value Proposition - First box, positioned after windshield view */}
         <div 
-          className="rounded-lg px-4 py-2.5 mb-3 backdrop-blur-md"
+          className="rounded-lg px-4 py-2.5 mb-4 backdrop-blur-md"
           style={{ 
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
           }}
         >
-          <h2 className="font-heading text-sm font-semibold text-white mb-1.5">
+          <h2 className="font-heading text-sm font-semibold text-white mb-1">
             You're in control of this deal.
           </h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-white/90 font-body text-xs">
@@ -77,67 +79,76 @@ const DesignMockup = () => {
           </ul>
         </div>
 
-        {/* Entry Path Buttons - Very Compact */}
-        <div className="space-y-2 mb-3">
-          {/* Just Researching */}
-          <button
-            className="w-full text-left rounded-md px-3 py-2 backdrop-blur-md transition-all duration-200 active:scale-[0.98]"
-            style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.45)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
-            }}
-            data-testid="just-researching-btn"
-          >
-            <span className="font-heading text-sm font-semibold text-vest-orange">
-              Just Researching
-            </span>
-            <span className="text-white/70 text-xs font-body ml-2">
-              – no pressure
-            </span>
-          </button>
+        {/* SPACER - Show gear shifter area */}
+        <div className="h-6" />
 
-          {/* Start My Search */}
-          <button
-            className="w-full text-left rounded-md px-3 py-2 backdrop-blur-md transition-all duration-200 active:scale-[0.98]"
-            style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.45)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
-            }}
-            data-testid="start-my-search-btn"
-          >
-            <span className="font-heading text-sm font-semibold text-vest-orange">
-              Start My Search
-            </span>
-            <span className="text-white/70 text-xs font-body ml-2">
-              – tell me what you want
-            </span>
-          </button>
+        {/* Just Researching */}
+        <button
+          className="w-full text-left rounded-md px-3 py-2 mb-4 backdrop-blur-md transition-all duration-200 active:scale-[0.98]"
+          style={{ 
+            backgroundColor: "rgba(0, 0, 0, 0.35)",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+          }}
+          data-testid="just-researching-btn"
+        >
+          <span className="font-heading text-sm font-semibold text-vest-orange">
+            Just Researching
+          </span>
+          <span className="text-white/70 text-xs font-body ml-2">
+            – no pressure
+          </span>
+        </button>
 
-          {/* I'm Ready for Numbers - ORANGE */}
-          <button
-            className="w-full text-left rounded-md px-3 py-2.5 transition-all duration-200 active:scale-[0.98]"
-            style={{ 
-              backgroundColor: "#FF6B00",
-              boxShadow: "0 0 25px rgba(255, 107, 0, 0.5)",
-            }}
-            data-testid="ready-for-numbers-btn"
-          >
-            <span className="font-heading text-base font-bold text-white">
-              I'm Ready for Numbers
-            </span>
-            <span className="text-white/90 text-xs font-body block">
-              Get real answers from {BROKER_NAME}
-            </span>
-          </button>
-        </div>
+        {/* SPACER */}
+        <div className="h-4" />
 
-        {/* Action Buttons - Compact Row */}
-        <div className="flex gap-2 mb-3">
+        {/* Start My Search */}
+        <button
+          className="w-full text-left rounded-md px-3 py-2 mb-4 backdrop-blur-md transition-all duration-200 active:scale-[0.98]"
+          style={{ 
+            backgroundColor: "rgba(0, 0, 0, 0.35)",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+          }}
+          data-testid="start-my-search-btn"
+        >
+          <span className="font-heading text-sm font-semibold text-vest-orange">
+            Start My Search
+          </span>
+          <span className="text-white/70 text-xs font-body ml-2">
+            – tell me what you want
+          </span>
+        </button>
+
+        {/* SPACER */}
+        <div className="h-4" />
+
+        {/* I'm Ready for Numbers - ORANGE */}
+        <button
+          className="w-full text-left rounded-md px-3 py-2.5 mb-4 transition-all duration-200 active:scale-[0.98]"
+          style={{ 
+            backgroundColor: "rgba(255, 107, 0, 0.9)",
+            boxShadow: "0 0 25px rgba(255, 107, 0, 0.5)",
+          }}
+          data-testid="ready-for-numbers-btn"
+        >
+          <span className="font-heading text-base font-bold text-white">
+            I'm Ready for Numbers
+          </span>
+          <span className="text-white/90 text-xs font-body block">
+            Get real answers from {BROKER_NAME}
+          </span>
+        </button>
+
+        {/* SPACER */}
+        <div className="h-4" />
+
+        {/* Action Buttons Row */}
+        <div className="flex gap-3 mb-4">
           <button
             className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.45)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "rgba(0, 0, 0, 0.35)",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
             }}
             data-testid="call-tim-btn"
           >
@@ -150,8 +161,8 @@ const DesignMockup = () => {
           <button
             className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.45)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "rgba(0, 0, 0, 0.35)",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
             }}
             data-testid="message-tim-btn"
           >
@@ -164,8 +175,8 @@ const DesignMockup = () => {
           <button
             className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.45)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "rgba(0, 0, 0, 0.35)",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
             }}
             data-testid="referral-btn"
           >
@@ -176,16 +187,25 @@ const DesignMockup = () => {
           </button>
         </div>
 
-        {/* Large spacer - Let the backseat view show through */}
-        <div className="flex-1 min-h-[250px]" />
+        {/* SPACER */}
+        <div className="h-3" />
 
-        {/* Footer - Minimal */}
-        <footer className="text-center py-2">
-          <p 
-            className="font-mono text-[10px] tracking-wider text-white/70 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
+        {/* Footer - Bright with transparent box */}
+        <footer className="text-center">
+          <div 
+            className="inline-block px-4 py-2 rounded-md backdrop-blur-md"
+            style={{ 
+              backgroundColor: "rgba(0, 0, 0, 0.4)",
+              border: "1px solid rgba(255, 107, 0, 0.3)",
+            }}
           >
-            Built by InVested Partners aka The VEST
-          </p>
+            <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
+              Built by InVested Partners
+            </p>
+            <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
+              aka The VEST
+            </p>
+          </div>
         </footer>
       </motion.div>
     </div>
