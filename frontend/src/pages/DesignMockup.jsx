@@ -28,6 +28,34 @@ const DesignMockup = () => {
         }}
       />
 
+      {/* Radio/Infotainment screen overlay - hides text, looks like display */}
+      <div 
+        className="absolute pointer-events-none"
+        style={{
+          top: "28%",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "200px",
+          height: "80px",
+          background: "linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%)",
+          borderRadius: "8px",
+          boxShadow: "inset 0 2px 8px rgba(0,0,0,0.8), 0 1px 2px rgba(255,255,255,0.05)",
+          border: "1px solid rgba(40,40,40,0.8)",
+        }}
+      >
+        {/* Fake radio display elements */}
+        <div className="w-full h-full flex flex-col items-center justify-center p-2">
+          {/* Display line indicators */}
+          <div className="w-3/4 h-1 bg-gradient-to-r from-transparent via-gray-700 to-transparent rounded mb-2 opacity-40" />
+          <div className="w-1/2 h-0.5 bg-gradient-to-r from-transparent via-gray-600 to-transparent rounded mb-2 opacity-30" />
+          <div className="flex gap-4 mt-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-vest-orange/40" />
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-600/40" />
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-600/40" />
+          </div>
+        </div>
+      </div>
+
       {/* Orange ambient lighting on edges */}
       <div className="absolute left-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
       <div className="absolute right-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
