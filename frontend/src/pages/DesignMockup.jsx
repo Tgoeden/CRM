@@ -28,30 +28,43 @@ const DesignMockup = () => {
         }}
       />
 
-      {/* Radio/Infotainment screen overlay - hides text, looks like display */}
+      {/* Radio/Infotainment screen - NOW WITH VALUE PROP TEXT */}
       <div 
         className="absolute pointer-events-none"
         style={{
-          top: "28%",
+          top: "26%",
           left: "50%",
           transform: "translateX(-50%)",
-          width: "200px",
-          height: "80px",
-          background: "linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%)",
-          borderRadius: "8px",
-          boxShadow: "inset 0 2px 8px rgba(0,0,0,0.8), 0 1px 2px rgba(255,255,255,0.05)",
-          border: "1px solid rgba(40,40,40,0.8)",
+          width: "220px",
+          height: "100px",
+          background: "linear-gradient(180deg, #0d0d0d 0%, #1a1a1a 30%, #151515 70%, #0a0a0a 100%)",
+          borderRadius: "6px",
+          boxShadow: "inset 0 2px 10px rgba(0,0,0,0.9), inset 0 -1px 3px rgba(255,255,255,0.05), 0 4px 12px rgba(0,0,0,0.5)",
+          border: "1px solid rgba(50,50,50,0.6)",
         }}
       >
-        {/* Fake radio display elements */}
-        <div className="w-full h-full flex flex-col items-center justify-center p-2">
-          {/* Display line indicators */}
-          <div className="w-3/4 h-1 bg-gradient-to-r from-transparent via-gray-700 to-transparent rounded mb-2 opacity-40" />
-          <div className="w-1/2 h-0.5 bg-gradient-to-r from-transparent via-gray-600 to-transparent rounded mb-2 opacity-30" />
-          <div className="flex gap-4 mt-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-vest-orange/40" />
-            <div className="w-1.5 h-1.5 rounded-full bg-gray-600/40" />
-            <div className="w-1.5 h-1.5 rounded-full bg-gray-600/40" />
+        {/* Value proposition text inside radio display */}
+        <div className="w-full h-full flex flex-col items-center justify-center px-3 py-2">
+          <p className="font-heading text-xs font-semibold text-white/90 mb-1.5 text-center">
+            You're in control of this deal.
+          </p>
+          <div className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[10px] text-white/70 font-body">
+            <span className="flex items-center gap-1">
+              <span className="text-vest-orange text-[8px]">●</span>
+              Move at your pace
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="text-vest-orange text-[8px]">●</span>
+              No pressure
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="text-vest-orange text-[8px]">●</span>
+              Real answers
+            </span>
+          </div>
+          {/* Small indicator light */}
+          <div className="flex gap-2 mt-2">
+            <div className="w-1 h-1 rounded-full bg-vest-orange/70" />
           </div>
         </div>
       </div>
@@ -77,45 +90,16 @@ const DesignMockup = () => {
           </p>
         </header>
 
-        {/* SPACER - Let the windshield/mountain view show */}
-        <div className="flex-1 min-h-[140px]" />
+        {/* SPACER - Let the windshield/mountain view and radio screen show */}
+        <div className="flex-1 min-h-[260px]" />
 
-        {/* Value Proposition - First box, moved up to show gear shifter below */}
-        <div 
-          className="rounded-lg px-4 py-2.5 mb-5"
-          style={{ 
-            backgroundColor: "#000000",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-          }}
-        >
-          <h2 className="font-heading text-sm font-semibold text-white mb-1">
-            You're in control of this deal.
-          </h2>
-          <ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-white/90 font-body text-xs">
-            <li className="flex items-center gap-1.5">
-              <span className="text-vest-orange">•</span>
-              Move at your pace
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="text-vest-orange">•</span>
-              No pressure
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="text-vest-orange">•</span>
-              Real answers
-            </li>
-          </ul>
-        </div>
-
-        {/* SPACER - Show gear shifter area */}
-        <div className="h-8" />
-
-        {/* Just Researching */}
+        {/* Just Researching - 3D Button Style */}
         <button
-          className="w-full text-left rounded-md px-3 py-2 mb-5 transition-all duration-200 active:scale-[0.98]"
+          className="w-full text-left rounded-lg px-4 py-3 mb-5 transition-all duration-150 active:translate-y-0.5 active:shadow-inner"
           style={{ 
-            backgroundColor: "#000000",
-            border: "1px solid rgba(255, 255, 255, 0.12)",
+            backgroundColor: "#0a0a0a",
+            border: "1px solid rgba(60,60,60,0.5)",
+            boxShadow: "0 4px 0 #000, 0 6px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)",
           }}
           data-testid="just-researching-btn"
         >
@@ -128,14 +112,15 @@ const DesignMockup = () => {
         </button>
 
         {/* SPACER */}
-        <div className="h-5" />
+        <div className="h-3" />
 
-        {/* Start My Search */}
+        {/* Start My Search - 3D Button Style */}
         <button
-          className="w-full text-left rounded-md px-3 py-2 mb-5 transition-all duration-200 active:scale-[0.98]"
+          className="w-full text-left rounded-lg px-4 py-3 mb-5 transition-all duration-150 active:translate-y-0.5 active:shadow-inner"
           style={{ 
-            backgroundColor: "#000000",
-            border: "1px solid rgba(255, 255, 255, 0.12)",
+            backgroundColor: "#0a0a0a",
+            border: "1px solid rgba(60,60,60,0.5)",
+            boxShadow: "0 4px 0 #000, 0 6px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)",
           }}
           data-testid="start-my-search-btn"
         >
@@ -148,14 +133,15 @@ const DesignMockup = () => {
         </button>
 
         {/* SPACER */}
-        <div className="h-5" />
+        <div className="h-3" />
 
-        {/* I'm Ready for Numbers - ORANGE */}
+        {/* I'm Ready for Numbers - ORANGE 3D Button */}
         <button
-          className="w-full text-left rounded-md px-3 py-2.5 mb-5 transition-all duration-200 active:scale-[0.98]"
+          className="w-full text-left rounded-lg px-4 py-3.5 mb-5 transition-all duration-150 active:translate-y-0.5"
           style={{ 
             backgroundColor: "#FF6B00",
-            boxShadow: "0 0 25px rgba(255, 107, 0, 0.5)",
+            border: "1px solid rgba(255,150,100,0.3)",
+            boxShadow: "0 4px 0 #cc5500, 0 6px 16px rgba(255,107,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2)",
           }}
           data-testid="ready-for-numbers-btn"
         >
@@ -168,47 +154,50 @@ const DesignMockup = () => {
         </button>
 
         {/* SPACER */}
-        <div className="h-5" />
+        <div className="h-3" />
 
-        {/* Action Buttons Row */}
+        {/* Action Buttons Row - 3D Style */}
         <div className="flex gap-3 mb-5">
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 transition-all duration-200 active:scale-[0.97]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition-all duration-150 active:translate-y-0.5"
             style={{ 
-              backgroundColor: "#000000",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "#0a0a0a",
+              border: "1px solid rgba(60,60,60,0.5)",
+              boxShadow: "0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
             }}
             data-testid="call-tim-btn"
           >
-            <Phone size={11} className="text-vest-orange" />
+            <Phone size={12} className="text-vest-orange" />
             <span className="font-heading text-[11px] font-semibold text-vest-orange">
               Call {BROKER_NAME}
             </span>
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 transition-all duration-200 active:scale-[0.97]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition-all duration-150 active:translate-y-0.5"
             style={{ 
-              backgroundColor: "#000000",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "#0a0a0a",
+              border: "1px solid rgba(60,60,60,0.5)",
+              boxShadow: "0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
             }}
             data-testid="message-tim-btn"
           >
-            <MessageCircle size={11} className="text-vest-orange" />
+            <MessageCircle size={12} className="text-vest-orange" />
             <span className="font-heading text-[11px] font-semibold text-vest-orange">
               Message {BROKER_NAME}
             </span>
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 transition-all duration-200 active:scale-[0.97]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition-all duration-150 active:translate-y-0.5"
             style={{ 
-              backgroundColor: "#000000",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "#0a0a0a",
+              border: "1px solid rgba(60,60,60,0.5)",
+              boxShadow: "0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
             }}
             data-testid="referral-btn"
           >
-            <Users size={11} className="text-vest-orange" />
+            <Users size={12} className="text-vest-orange" />
             <span className="font-heading text-[11px] font-semibold text-vest-orange">
               Share
             </span>
@@ -216,15 +205,16 @@ const DesignMockup = () => {
         </div>
 
         {/* SPACER */}
-        <div className="h-3" />
+        <div className="h-2" />
 
         {/* Footer - Bright orange text with black box */}
         <footer className="text-center">
           <div 
-            className="inline-block px-4 py-2 rounded-md"
+            className="inline-block px-4 py-2 rounded-lg"
             style={{ 
-              backgroundColor: "#000000",
-              border: "1px solid rgba(255, 107, 0, 0.4)",
+              backgroundColor: "#0a0a0a",
+              border: "1px solid rgba(255, 107, 0, 0.3)",
+              boxShadow: "0 2px 0 #000, 0 3px 6px rgba(0,0,0,0.3)",
             }}
           >
             <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
