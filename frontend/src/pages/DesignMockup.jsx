@@ -28,33 +28,24 @@ const DesignMockup = () => {
         }}
       />
 
-      {/* Text directly on the radio/infotainment screen */}
+      {/* Text directly on the radio/infotainment screen - centered in the black screen area */}
       <div 
         className="absolute pointer-events-none flex flex-col items-center justify-center"
         style={{
-          top: "24%",
+          top: "29%",
           left: "50%",
           transform: "translateX(-50%)",
-          width: "200px",
-          height: "70px",
+          width: "160px",
+          height: "50px",
         }}
       >
-        <p className="font-heading text-sm font-bold text-white/95 mb-1 text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+        <p className="font-heading text-xs font-bold text-green-400 mb-1 text-center" style={{ textShadow: "0 0 8px rgba(74,222,128,0.6)" }}>
           You're in control of this deal.
         </p>
-        <div className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-[10px] text-white/80 font-body">
-          <span className="flex items-center gap-1">
-            <span className="text-vest-orange text-[8px]">●</span>
-            Move at your pace
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="text-vest-orange text-[8px]">●</span>
-            No pressure
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="text-vest-orange text-[8px]">●</span>
-            Real answers
-          </span>
+        <div className="flex flex-wrap justify-center gap-x-2 gap-y-0 text-[8px] text-green-400/90 font-mono">
+          <span>● Your pace</span>
+          <span>● No pressure</span>
+          <span>● Real answers</span>
         </div>
       </div>
 
