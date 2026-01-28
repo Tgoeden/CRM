@@ -3,8 +3,8 @@ import { Phone, MessageCircle, Users } from "lucide-react";
 
 const BROKER_NAME = "Tim";
 
-// User's provided backseat POV image - white leather, mountain road through windshield
-const backseatImage = "https://customer-assets.emergentagent.com/job_clientdealcard/artifacts/vfbn7ht6_ChatGPT%20Image%20Jan%206%2C%202026%2C%2002_52_05%20PM.png";
+// New backseat POV image - clean radio screen
+const backseatImage = "https://customer-assets.emergentagent.com/job_clientdealcard/artifacts/galhivow_ChatGPT%20Image%20Jan%206%2C%202026%2C%2002_52_05%20PM.png";
 
 const DesignMockup = () => {
   return (
@@ -24,54 +24,43 @@ const DesignMockup = () => {
       <div 
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.25) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.2) 100%)",
         }}
       />
 
-      {/* Radio/Infotainment screen - NOW WITH VALUE PROP TEXT */}
+      {/* Text directly on the radio/infotainment screen */}
       <div 
-        className="absolute pointer-events-none"
+        className="absolute pointer-events-none flex flex-col items-center justify-center"
         style={{
-          top: "26%",
+          top: "24%",
           left: "50%",
           transform: "translateX(-50%)",
-          width: "220px",
-          height: "100px",
-          background: "linear-gradient(180deg, #0d0d0d 0%, #1a1a1a 30%, #151515 70%, #0a0a0a 100%)",
-          borderRadius: "6px",
-          boxShadow: "inset 0 2px 10px rgba(0,0,0,0.9), inset 0 -1px 3px rgba(255,255,255,0.05), 0 4px 12px rgba(0,0,0,0.5)",
-          border: "1px solid rgba(50,50,50,0.6)",
+          width: "200px",
+          height: "70px",
         }}
       >
-        {/* Value proposition text inside radio display */}
-        <div className="w-full h-full flex flex-col items-center justify-center px-3 py-2">
-          <p className="font-heading text-xs font-semibold text-white/90 mb-1.5 text-center">
-            You're in control of this deal.
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[10px] text-white/70 font-body">
-            <span className="flex items-center gap-1">
-              <span className="text-vest-orange text-[8px]">●</span>
-              Move at your pace
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="text-vest-orange text-[8px]">●</span>
-              No pressure
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="text-vest-orange text-[8px]">●</span>
-              Real answers
-            </span>
-          </div>
-          {/* Small indicator light */}
-          <div className="flex gap-2 mt-2">
-            <div className="w-1 h-1 rounded-full bg-vest-orange/70" />
-          </div>
+        <p className="font-heading text-sm font-bold text-white/95 mb-1 text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+          You're in control of this deal.
+        </p>
+        <div className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-[10px] text-white/80 font-body">
+          <span className="flex items-center gap-1">
+            <span className="text-vest-orange text-[8px]">●</span>
+            Move at your pace
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="text-vest-orange text-[8px]">●</span>
+            No pressure
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="text-vest-orange text-[8px]">●</span>
+            Real answers
+          </span>
         </div>
       </div>
 
       {/* Orange ambient lighting on edges */}
-      <div className="absolute left-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
-      <div className="absolute right-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
+      <div className="absolute left-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/25 to-transparent" />
+      <div className="absolute right-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/25 to-transparent" />
 
       {/* Content */}
       <motion.div 
@@ -91,130 +80,165 @@ const DesignMockup = () => {
         </header>
 
         {/* SPACER - Let the windshield/mountain view and radio screen show */}
-        <div className="flex-1 min-h-[260px]" />
+        <div className="flex-1 min-h-[280px]" />
 
-        {/* Just Researching - 3D Button Style */}
+        {/* Just Researching - Ultra 3D Button */}
         <button
-          className="w-full text-left rounded-lg px-4 py-3 mb-5 transition-all duration-150 active:translate-y-0.5 active:shadow-inner"
+          className="w-full text-left rounded-xl px-5 py-3.5 mb-4 transition-all duration-100 active:translate-y-1"
           style={{ 
-            backgroundColor: "#0a0a0a",
-            border: "1px solid rgba(60,60,60,0.5)",
-            boxShadow: "0 4px 0 #000, 0 6px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)",
+            background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
+            border: "1px solid rgba(80,80,80,0.4)",
+            borderBottom: "1px solid rgba(30,30,30,0.8)",
+            boxShadow: `
+              0 6px 0 #000,
+              0 8px 16px rgba(0,0,0,0.5),
+              inset 0 1px 0 rgba(255,255,255,0.08),
+              inset 0 -1px 0 rgba(0,0,0,0.3)
+            `,
           }}
           data-testid="just-researching-btn"
         >
-          <span className="font-heading text-sm font-semibold text-vest-orange">
+          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
             Just Researching
           </span>
-          <span className="text-white/70 text-xs font-body ml-2">
+          <span className="text-white/60 text-xs font-body ml-2">
             – no pressure
           </span>
         </button>
 
         {/* SPACER */}
-        <div className="h-3" />
+        <div className="h-2" />
 
-        {/* Start My Search - 3D Button Style */}
+        {/* Start My Search - Ultra 3D Button */}
         <button
-          className="w-full text-left rounded-lg px-4 py-3 mb-5 transition-all duration-150 active:translate-y-0.5 active:shadow-inner"
+          className="w-full text-left rounded-xl px-5 py-3.5 mb-4 transition-all duration-100 active:translate-y-1"
           style={{ 
-            backgroundColor: "#0a0a0a",
-            border: "1px solid rgba(60,60,60,0.5)",
-            boxShadow: "0 4px 0 #000, 0 6px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)",
+            background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
+            border: "1px solid rgba(80,80,80,0.4)",
+            borderBottom: "1px solid rgba(30,30,30,0.8)",
+            boxShadow: `
+              0 6px 0 #000,
+              0 8px 16px rgba(0,0,0,0.5),
+              inset 0 1px 0 rgba(255,255,255,0.08),
+              inset 0 -1px 0 rgba(0,0,0,0.3)
+            `,
           }}
           data-testid="start-my-search-btn"
         >
-          <span className="font-heading text-sm font-semibold text-vest-orange">
+          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
             Start My Search
           </span>
-          <span className="text-white/70 text-xs font-body ml-2">
+          <span className="text-white/60 text-xs font-body ml-2">
             – tell me what you want
           </span>
         </button>
 
         {/* SPACER */}
-        <div className="h-3" />
+        <div className="h-2" />
 
-        {/* I'm Ready for Numbers - ORANGE 3D Button */}
+        {/* I'm Ready for Numbers - ORANGE Ultra 3D Button */}
         <button
-          className="w-full text-left rounded-lg px-4 py-3.5 mb-5 transition-all duration-150 active:translate-y-0.5"
+          className="w-full text-left rounded-xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1"
           style={{ 
-            backgroundColor: "#FF6B00",
-            border: "1px solid rgba(255,150,100,0.3)",
-            boxShadow: "0 4px 0 #cc5500, 0 6px 16px rgba(255,107,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2)",
+            background: "linear-gradient(180deg, #ff7a1a 0%, #e55d00 50%, #cc5200 100%)",
+            border: "1px solid rgba(255,180,130,0.3)",
+            borderBottom: "1px solid rgba(150,60,0,0.8)",
+            boxShadow: `
+              0 6px 0 #993d00,
+              0 8px 20px rgba(255,107,0,0.4),
+              0 12px 30px rgba(0,0,0,0.3),
+              inset 0 1px 0 rgba(255,255,255,0.25),
+              inset 0 -1px 0 rgba(0,0,0,0.2)
+            `,
           }}
           data-testid="ready-for-numbers-btn"
         >
-          <span className="font-heading text-base font-bold text-white">
+          <span className="font-heading text-lg font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
             I'm Ready for Numbers
           </span>
-          <span className="text-white/90 text-xs font-body block">
+          <span className="text-white/90 text-xs font-body block mt-0.5">
             Get real answers from {BROKER_NAME}
           </span>
         </button>
 
         {/* SPACER */}
-        <div className="h-3" />
+        <div className="h-2" />
 
-        {/* Action Buttons Row - 3D Style */}
-        <div className="flex gap-3 mb-5">
+        {/* Action Buttons Row - Ultra 3D Style */}
+        <div className="flex gap-3 mb-4">
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition-all duration-150 active:translate-y-0.5"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 transition-all duration-100 active:translate-y-0.5"
             style={{ 
-              backgroundColor: "#0a0a0a",
-              border: "1px solid rgba(60,60,60,0.5)",
-              boxShadow: "0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
+              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
+              border: "1px solid rgba(80,80,80,0.4)",
+              boxShadow: `
+                0 4px 0 #000,
+                0 6px 12px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.08)
+              `,
             }}
             data-testid="call-tim-btn"
           >
-            <Phone size={12} className="text-vest-orange" />
-            <span className="font-heading text-[11px] font-semibold text-vest-orange">
+            <Phone size={13} className="text-vest-orange" />
+            <span className="font-heading text-xs font-semibold text-vest-orange">
               Call {BROKER_NAME}
             </span>
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition-all duration-150 active:translate-y-0.5"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 transition-all duration-100 active:translate-y-0.5"
             style={{ 
-              backgroundColor: "#0a0a0a",
-              border: "1px solid rgba(60,60,60,0.5)",
-              boxShadow: "0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
+              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
+              border: "1px solid rgba(80,80,80,0.4)",
+              boxShadow: `
+                0 4px 0 #000,
+                0 6px 12px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.08)
+              `,
             }}
             data-testid="message-tim-btn"
           >
-            <MessageCircle size={12} className="text-vest-orange" />
-            <span className="font-heading text-[11px] font-semibold text-vest-orange">
+            <MessageCircle size={13} className="text-vest-orange" />
+            <span className="font-heading text-xs font-semibold text-vest-orange">
               Message {BROKER_NAME}
             </span>
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition-all duration-150 active:translate-y-0.5"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 transition-all duration-100 active:translate-y-0.5"
             style={{ 
-              backgroundColor: "#0a0a0a",
-              border: "1px solid rgba(60,60,60,0.5)",
-              boxShadow: "0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
+              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
+              border: "1px solid rgba(80,80,80,0.4)",
+              boxShadow: `
+                0 4px 0 #000,
+                0 6px 12px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.08)
+              `,
             }}
             data-testid="referral-btn"
           >
-            <Users size={12} className="text-vest-orange" />
-            <span className="font-heading text-[11px] font-semibold text-vest-orange">
+            <Users size={13} className="text-vest-orange" />
+            <span className="font-heading text-xs font-semibold text-vest-orange">
               Share
             </span>
           </button>
         </div>
 
         {/* SPACER */}
-        <div className="h-2" />
+        <div className="h-1" />
 
-        {/* Footer - Bright orange text with black box */}
+        {/* Footer - 3D style matching buttons */}
         <footer className="text-center">
           <div 
-            className="inline-block px-4 py-2 rounded-lg"
+            className="inline-block px-5 py-2.5 rounded-xl"
             style={{ 
-              backgroundColor: "#0a0a0a",
-              border: "1px solid rgba(255, 107, 0, 0.3)",
-              boxShadow: "0 2px 0 #000, 0 3px 6px rgba(0,0,0,0.3)",
+              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
+              border: "1px solid rgba(255, 107, 0, 0.25)",
+              boxShadow: `
+                0 3px 0 #000,
+                0 4px 10px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.05)
+              `,
             }}
           >
             <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
