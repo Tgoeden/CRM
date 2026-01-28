@@ -10,32 +10,36 @@ const colorSchemes = {
     name: "Gunmetal Steel",
     code: "#2D3134",
     description: "Dark metallic gray — like premium car interior trim",
-    cardBg: "rgba(10, 10, 10, 0.85)",
-    cardBorder: "rgba(255, 255, 255, 0.08)",
-    cardHover: "rgba(23, 23, 23, 0.9)",
+    cardBg: "rgba(10, 10, 10, 0.92)",
+    cardBorder: "rgba(255, 255, 255, 0.1)",
+    overlayOpacity: 0.55,
   },
   titanium: {
     name: "Brushed Titanium",
     code: "#3A3D40",
     description: "Industrial metallic — high contrast with controls",
-    cardBg: "rgba(5, 5, 5, 0.9)",
-    cardBorder: "rgba(255, 255, 255, 0.1)",
-    cardHover: "rgba(20, 20, 20, 0.95)",
+    cardBg: "rgba(5, 5, 5, 0.92)",
+    cardBorder: "rgba(255, 255, 255, 0.12)",
+    overlayOpacity: 0.5,
   },
   carbon: {
     name: "Carbon Fiber Dark",
     code: "#1E2124",
     description: "Subtle & sophisticated — keeps the dark luxury feel",
-    cardBg: "rgba(15, 15, 15, 0.85)",
-    cardBorder: "rgba(255, 255, 255, 0.06)",
-    cardHover: "rgba(30, 30, 30, 0.9)",
+    cardBg: "rgba(12, 12, 12, 0.9)",
+    cardBorder: "rgba(255, 255, 255, 0.08)",
+    overlayOpacity: 0.6,
   },
 };
 
 const schemeOrder = ["gunmetal", "titanium", "carbon"];
 
-// Car interior background image
-const carInteriorImage = "https://images.unsplash.com/photo-1618866157430-b4d2e6a8800b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBjYXIlMjBpbnRlcmlvciUyMGRhc2hib2FyZCUyMGRhcmt8ZW58MHx8fHwxNzY5NjM2MzUwfDA&ixlib=rb-4.1.0&q=85";
+// Car interior background images - showing full dashboard
+const carInteriorImages = {
+  primary: "https://images.unsplash.com/photo-1605025515515-b1a48c392b6a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwyfHxjYXIlMjBpbnRlcmlvciUyMGRhc2hib2FyZCUyMG5pZ2h0JTIwZGlnaXRhbCUyMHNjcmVlbiUyMGluZm90YWlubWVudHxlbnwwfHx8fDE3Njk2MzY2MjB8MA&ixlib=rb-4.1.0&q=85",
+  dashboard: "https://images.unsplash.com/photo-1699423957878-bff709d3dd4a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxjYXIlMjBpbnRlcmlvciUyMGRhc2hib2FyZCUyMG5pZ2h0JTIwZGlnaXRhbCUyMHNjcmVlbiUyMGluZm90YWlubWVudHxlbnwwfHx8fDE3Njk2MzY2MjB8MA&ixlib=rb-4.1.0&q=85",
+  steering: "https://images.unsplash.com/photo-1616188974062-ae91eb810327?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHw0fHxjYXIlMjBkYXNoYm9hcmQlMjBjb2NrcGl0JTIwdmlldyUyMHN0ZWVyaW5nJTIwd2hlZWx8ZW58MHx8fHwxNzY5NjM2NjAxfDA&ixlib=rb-4.1.0&q=85",
+};
 
 const DesignMockup = () => {
   const [currentScheme, setCurrentScheme] = useState(0);
@@ -50,9 +54,9 @@ const DesignMockup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-vest-black">
+    <div className="min-h-screen bg-black">
       {/* Scheme Selector Header */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-sm border-b border-white/10">
+      <div className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-sm border-b border-white/10">
         <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
           <button
             onClick={prevScheme}
@@ -109,81 +113,79 @@ const DesignMockup = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="min-h-screen pt-24 relative"
+          className="min-h-screen pt-24 relative overflow-hidden"
           style={{ backgroundColor: scheme.code }}
         >
-          {/* Car Interior Background Image */}
+          {/* LAYER 1: Main car interior image - TOP (dashboard with infotainment) */}
           <div 
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20"
+            className="absolute inset-0 bg-cover bg-no-repeat"
             style={{ 
-              backgroundImage: `url(${carInteriorImage})`,
-              backgroundPosition: "center 30%",
+              backgroundImage: `url(${carInteriorImages.primary})`,
+              backgroundPosition: "center top",
+              backgroundSize: "cover",
+              opacity: 0.45,
             }}
           />
-          
-          {/* Gradient overlay to blend image with color */}
+
+          {/* LAYER 2: Secondary dashboard image for depth */}
+          <div 
+            className="absolute inset-0 bg-cover bg-no-repeat mix-blend-lighten"
+            style={{ 
+              backgroundImage: `url(${carInteriorImages.dashboard})`,
+              backgroundPosition: "center center",
+              backgroundSize: "cover",
+              opacity: 0.25,
+            }}
+          />
+
+          {/* LAYER 3: Color tint overlay - lighter to show more background */}
           <div 
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(180deg, ${scheme.code}ee 0%, ${scheme.code}dd 30%, ${scheme.code}ee 100%)`
+              backgroundColor: scheme.code,
+              opacity: scheme.overlayOpacity,
             }}
           />
 
-          {/* SVG Car Interior Elements Overlay */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {/* Windshield reflection line */}
-            <svg className="absolute top-0 left-0 w-full h-32 opacity-10" viewBox="0 0 400 100" preserveAspectRatio="none">
-              <path d="M0,100 Q200,20 400,100" fill="none" stroke="white" strokeWidth="0.5"/>
-              <path d="M0,80 Q200,10 400,80" fill="none" stroke="white" strokeWidth="0.3"/>
-            </svg>
+          {/* LAYER 4: Vignette effect for depth */}
+          <div 
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: `radial-gradient(ellipse at center, transparent 30%, ${scheme.code} 100%)`,
+            }}
+          />
 
-            {/* Air vent patterns - top */}
-            <div className="absolute top-28 left-4 right-4 flex justify-between opacity-15">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex flex-col gap-1">
-                  {[...Array(4)].map((_, j) => (
-                    <div key={j} className="w-8 h-0.5 bg-white/50 rounded-full" />
-                  ))}
-                </div>
-              ))}
-            </div>
+          {/* LAYER 5: Top ambient glow (like dashboard lights) */}
+          <div 
+            className="absolute top-0 left-0 right-0 h-40 pointer-events-none"
+            style={{
+              background: `linear-gradient(180deg, rgba(255,107,0,0.08) 0%, transparent 100%)`,
+            }}
+          />
 
-            {/* Steering wheel arc - bottom */}
-            <svg className="absolute bottom-0 left-1/2 -translate-x-1/2 w-96 h-48 opacity-10" viewBox="0 0 300 150">
-              <ellipse cx="150" cy="150" rx="140" ry="140" fill="none" stroke="white" strokeWidth="8"/>
-              <ellipse cx="150" cy="150" rx="120" ry="120" fill="none" stroke="white" strokeWidth="2"/>
-              {/* Spokes */}
-              <line x1="150" y1="10" x2="150" y2="60" stroke="white" strokeWidth="3"/>
-              <line x1="40" y1="100" x2="80" y2="120" stroke="white" strokeWidth="3"/>
-              <line x1="260" y1="100" x2="220" y2="120" stroke="white" strokeWidth="3"/>
-            </svg>
-
-            {/* Dashboard horizontal line */}
-            <div className="absolute top-44 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-            
-            {/* Ambient lighting strips */}
-            <div className="absolute bottom-32 left-0 w-1 h-40 bg-gradient-to-t from-vest-orange/20 to-transparent" />
-            <div className="absolute bottom-32 right-0 w-1 h-40 bg-gradient-to-t from-vest-orange/20 to-transparent" />
-          </div>
+          {/* LAYER 6: Side ambient lighting (orange accent like car ambient lights) */}
+          <div className="absolute left-0 top-1/4 bottom-1/4 w-1 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
+          <div className="absolute right-0 top-1/4 bottom-1/4 w-1 bg-gradient-to-b from-transparent via-vest-orange/30 to-transparent" />
 
           {/* Content */}
           <div className="relative z-10 w-full max-w-md mx-auto flex flex-col min-h-screen px-6 py-8 pt-4">
             {/* Header */}
             <header className="text-center mb-6">
-              <h1 className="font-heading text-4xl font-bold text-white tracking-tight drop-shadow-lg">
+              <h1 className="font-heading text-4xl font-bold text-white tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                 The VEST
               </h1>
-              <p className="text-white/70 mt-2 text-base font-body">
+              <p className="text-white/80 mt-2 text-base font-body drop-shadow-lg">
                 A better way to buy a car.
               </p>
             </header>
 
             {/* Value Proposition Card */}
             <div 
-              className="rounded-xl p-5 mb-5 backdrop-blur-sm"
+              className="rounded-xl p-5 mb-5 backdrop-blur-md shadow-2xl"
               style={{ 
                 backgroundColor: scheme.cardBg,
                 border: `1px solid ${scheme.cardBorder}`,
+                boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
               }}
             >
               <h2 className="font-heading text-xl font-semibold text-white mb-3">
@@ -209,10 +211,11 @@ const DesignMockup = () => {
             <div className="space-y-3 mb-6">
               {/* Just Researching */}
               <button
-                className="w-full text-left rounded-xl p-4 backdrop-blur-sm transition-all duration-200 active:scale-[0.98]"
+                className="w-full text-left rounded-xl p-4 backdrop-blur-md transition-all duration-200 active:scale-[0.98] shadow-xl"
                 style={{ 
                   backgroundColor: scheme.cardBg,
                   border: `1px solid ${scheme.cardBorder}`,
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
                 }}
               >
                 <span className="font-heading text-lg font-semibold text-vest-orange block">
@@ -225,10 +228,11 @@ const DesignMockup = () => {
 
               {/* Start My Search */}
               <button
-                className="w-full text-left rounded-xl p-4 backdrop-blur-sm transition-all duration-200 active:scale-[0.98]"
+                className="w-full text-left rounded-xl p-4 backdrop-blur-md transition-all duration-200 active:scale-[0.98] shadow-xl"
                 style={{ 
                   backgroundColor: scheme.cardBg,
                   border: `1px solid ${scheme.cardBorder}`,
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
                 }}
               >
                 <span className="font-heading text-lg font-semibold text-vest-orange block">
@@ -244,13 +248,13 @@ const DesignMockup = () => {
                 className="w-full text-left rounded-xl p-4 transition-all duration-200 active:scale-[0.98]"
                 style={{ 
                   backgroundColor: "#FF6B00",
-                  boxShadow: "0 0 20px rgba(255, 107, 0, 0.4)",
+                  boxShadow: "0 0 30px rgba(255, 107, 0, 0.5), 0 4px 20px rgba(0,0,0,0.3)",
                 }}
               >
                 <span className="font-heading text-xl font-bold text-white block">
                   I'm Ready for Numbers
                 </span>
-                <span className="text-white/80 text-sm font-body">
+                <span className="text-white/90 text-sm font-body">
                   Get real answers from {BROKER_NAME}
                 </span>
               </button>
@@ -259,10 +263,11 @@ const DesignMockup = () => {
             {/* Action Buttons Row */}
             <div className="flex gap-2 mb-6">
               <button
-                className="flex-1 flex items-center justify-center gap-2 rounded-lg p-3 backdrop-blur-sm transition-all duration-200 active:scale-[0.97]"
+                className="flex-1 flex items-center justify-center gap-2 rounded-lg p-3 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
                 style={{ 
                   backgroundColor: scheme.cardBg,
                   border: `1px solid ${scheme.cardBorder}`,
+                  boxShadow: '0 2px 12px rgba(0,0,0,0.3)',
                 }}
               >
                 <Phone size={14} className="text-vest-orange" />
@@ -272,10 +277,11 @@ const DesignMockup = () => {
               </button>
 
               <button
-                className="flex-1 flex items-center justify-center gap-2 rounded-lg p-3 backdrop-blur-sm transition-all duration-200 active:scale-[0.97]"
+                className="flex-1 flex items-center justify-center gap-2 rounded-lg p-3 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
                 style={{ 
                   backgroundColor: scheme.cardBg,
                   border: `1px solid ${scheme.cardBorder}`,
+                  boxShadow: '0 2px 12px rgba(0,0,0,0.3)',
                 }}
               >
                 <MessageCircle size={14} className="text-vest-orange" />
@@ -285,10 +291,11 @@ const DesignMockup = () => {
               </button>
 
               <button
-                className="flex-1 flex flex-col items-center justify-center rounded-lg p-3 backdrop-blur-sm transition-all duration-200 active:scale-[0.97]"
+                className="flex-1 flex flex-col items-center justify-center rounded-lg p-3 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
                 style={{ 
                   backgroundColor: scheme.cardBg,
                   border: `1px solid ${scheme.cardBorder}`,
+                  boxShadow: '0 2px 12px rgba(0,0,0,0.3)',
                 }}
               >
                 <Users size={14} className="text-vest-orange mb-1" />
@@ -303,10 +310,10 @@ const DesignMockup = () => {
 
             {/* Footer */}
             <footer className="text-center py-4">
-              <p className="font-mono text-xs text-white/40 tracking-wider">
+              <p className="font-mono text-xs text-white/50 tracking-wider drop-shadow">
                 Built by InVested Partners
               </p>
-              <p className="font-mono text-xs text-white/40 tracking-wider">
+              <p className="font-mono text-xs text-white/50 tracking-wider drop-shadow">
                 aka The VEST
               </p>
             </footer>
