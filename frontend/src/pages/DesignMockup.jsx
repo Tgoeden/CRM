@@ -28,15 +28,15 @@ const DesignMockup = () => {
         }}
       />
 
-      {/* Text directly on the radio/infotainment screen - centered and larger */}
+      {/* Text directly on the radio/infotainment screen - moved down to sit on black area */}
       <div 
         className="absolute pointer-events-none flex flex-col items-center justify-center"
         style={{
-          top: "26%",
+          top: "31%",
           left: "50%",
           transform: "translateX(-50%)",
           width: "220px",
-          height: "70px",
+          height: "60px",
         }}
       >
         <p className="font-heading text-base font-bold text-green-400 mb-2 text-center" style={{ textShadow: "0 0 10px rgba(74,222,128,0.7)" }}>
@@ -73,23 +73,25 @@ const DesignMockup = () => {
         {/* SPACER - Let the windshield/mountain view and radio screen show */}
         <div className="flex-1 min-h-[280px]" />
 
-        {/* Just Researching - Ultra 3D Button */}
+        {/* Just Researching - Extra 3D Button */}
         <button
-          className="w-full text-left rounded-xl px-5 py-3.5 mb-4 transition-all duration-100 active:translate-y-1"
+          className="w-full text-left rounded-2xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
           style={{ 
-            background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-            border: "1px solid rgba(80,80,80,0.4)",
-            borderBottom: "1px solid rgba(30,30,30,0.8)",
+            background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+            border: "1px solid rgba(100,100,100,0.3)",
+            borderTop: "1px solid rgba(120,120,120,0.4)",
+            borderBottom: "none",
             boxShadow: `
-              0 6px 0 #000,
-              0 8px 16px rgba(0,0,0,0.5),
-              inset 0 1px 0 rgba(255,255,255,0.08),
-              inset 0 -1px 0 rgba(0,0,0,0.3)
+              0 8px 0 #000,
+              0 10px 0 rgba(30,30,30,0.8),
+              0 12px 24px rgba(0,0,0,0.6),
+              inset 0 2px 0 rgba(255,255,255,0.1),
+              inset 0 -2px 4px rgba(0,0,0,0.4)
             `,
           }}
           data-testid="just-researching-btn"
         >
-          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
+          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             Just Researching
           </span>
           <span className="text-white/60 text-xs font-body ml-2">
@@ -100,23 +102,25 @@ const DesignMockup = () => {
         {/* SPACER */}
         <div className="h-2" />
 
-        {/* Start My Search - Ultra 3D Button */}
+        {/* Start My Search - Extra 3D Button */}
         <button
-          className="w-full text-left rounded-xl px-5 py-3.5 mb-4 transition-all duration-100 active:translate-y-1"
+          className="w-full text-left rounded-2xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
           style={{ 
-            background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-            border: "1px solid rgba(80,80,80,0.4)",
-            borderBottom: "1px solid rgba(30,30,30,0.8)",
+            background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+            border: "1px solid rgba(100,100,100,0.3)",
+            borderTop: "1px solid rgba(120,120,120,0.4)",
+            borderBottom: "none",
             boxShadow: `
-              0 6px 0 #000,
-              0 8px 16px rgba(0,0,0,0.5),
-              inset 0 1px 0 rgba(255,255,255,0.08),
-              inset 0 -1px 0 rgba(0,0,0,0.3)
+              0 8px 0 #000,
+              0 10px 0 rgba(30,30,30,0.8),
+              0 12px 24px rgba(0,0,0,0.6),
+              inset 0 2px 0 rgba(255,255,255,0.1),
+              inset 0 -2px 4px rgba(0,0,0,0.4)
             `,
           }}
           data-testid="start-my-search-btn"
         >
-          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
+          <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             Start My Search
           </span>
           <span className="text-white/60 text-xs font-body ml-2">
@@ -127,24 +131,26 @@ const DesignMockup = () => {
         {/* SPACER */}
         <div className="h-2" />
 
-        {/* I'm Ready for Numbers - ORANGE Ultra 3D Button */}
+        {/* I'm Ready for Numbers - ORANGE Extra 3D Button */}
         <button
-          className="w-full text-left rounded-xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1"
+          className="w-full text-left rounded-2xl px-5 py-4.5 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
           style={{ 
-            background: "linear-gradient(180deg, #ff7a1a 0%, #e55d00 50%, #cc5200 100%)",
-            border: "1px solid rgba(255,180,130,0.3)",
-            borderBottom: "1px solid rgba(150,60,0,0.8)",
+            background: "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #e55d00 70%, #cc5200 100%)",
+            border: "1px solid rgba(255,200,150,0.3)",
+            borderTop: "1px solid rgba(255,220,180,0.4)",
+            borderBottom: "none",
             boxShadow: `
-              0 6px 0 #993d00,
-              0 8px 20px rgba(255,107,0,0.4),
-              0 12px 30px rgba(0,0,0,0.3),
-              inset 0 1px 0 rgba(255,255,255,0.25),
-              inset 0 -1px 0 rgba(0,0,0,0.2)
+              0 8px 0 #8a3500,
+              0 10px 0 rgba(100,40,0,0.9),
+              0 12px 30px rgba(255,107,0,0.5),
+              0 16px 40px rgba(0,0,0,0.4),
+              inset 0 2px 0 rgba(255,255,255,0.3),
+              inset 0 -2px 6px rgba(0,0,0,0.2)
             `,
           }}
           data-testid="ready-for-numbers-btn"
         >
-          <span className="font-heading text-lg font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
+          <span className="font-heading text-lg font-bold text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
             I'm Ready for Numbers
           </span>
           <span className="text-white/90 text-xs font-body block mt-0.5">
@@ -155,60 +161,66 @@ const DesignMockup = () => {
         {/* SPACER */}
         <div className="h-2" />
 
-        {/* Action Buttons Row - Ultra 3D Style */}
+        {/* Action Buttons Row - Extra 3D Style */}
         <div className="flex gap-3 mb-4">
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 transition-all duration-100 active:translate-y-0.5"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
             style={{ 
-              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-              border: "1px solid rgba(80,80,80,0.4)",
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(100,100,100,0.3)",
+              borderTop: "1px solid rgba(120,120,120,0.4)",
               boxShadow: `
-                0 4px 0 #000,
-                0 6px 12px rgba(0,0,0,0.4),
-                inset 0 1px 0 rgba(255,255,255,0.08)
+                0 6px 0 #000,
+                0 8px 0 rgba(30,30,30,0.8),
+                0 10px 16px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.1)
               `,
             }}
             data-testid="call-tim-btn"
           >
-            <Phone size={13} className="text-vest-orange" />
+            <Phone size={14} className="text-vest-orange" />
             <span className="font-heading text-xs font-semibold text-vest-orange">
               Call {BROKER_NAME}
             </span>
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 transition-all duration-100 active:translate-y-0.5"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
             style={{ 
-              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-              border: "1px solid rgba(80,80,80,0.4)",
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(100,100,100,0.3)",
+              borderTop: "1px solid rgba(120,120,120,0.4)",
               boxShadow: `
-                0 4px 0 #000,
-                0 6px 12px rgba(0,0,0,0.4),
-                inset 0 1px 0 rgba(255,255,255,0.08)
+                0 6px 0 #000,
+                0 8px 0 rgba(30,30,30,0.8),
+                0 10px 16px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.1)
               `,
             }}
             data-testid="message-tim-btn"
           >
-            <MessageCircle size={13} className="text-vest-orange" />
+            <MessageCircle size={14} className="text-vest-orange" />
             <span className="font-heading text-xs font-semibold text-vest-orange">
               Message {BROKER_NAME}
             </span>
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 transition-all duration-100 active:translate-y-0.5"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
             style={{ 
-              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-              border: "1px solid rgba(80,80,80,0.4)",
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(100,100,100,0.3)",
+              borderTop: "1px solid rgba(120,120,120,0.4)",
               boxShadow: `
-                0 4px 0 #000,
-                0 6px 12px rgba(0,0,0,0.4),
-                inset 0 1px 0 rgba(255,255,255,0.08)
+                0 6px 0 #000,
+                0 8px 0 rgba(30,30,30,0.8),
+                0 10px 16px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.1)
               `,
             }}
             data-testid="referral-btn"
           >
-            <Users size={13} className="text-vest-orange" />
+            <Users size={14} className="text-vest-orange" />
             <span className="font-heading text-xs font-semibold text-vest-orange">
               Share
             </span>
@@ -218,17 +230,19 @@ const DesignMockup = () => {
         {/* SPACER */}
         <div className="h-1" />
 
-        {/* Footer - 3D style matching buttons */}
+        {/* Footer - Extra 3D style matching buttons */}
         <footer className="text-center">
           <div 
-            className="inline-block px-5 py-2.5 rounded-xl"
+            className="inline-block px-5 py-3 rounded-2xl"
             style={{ 
-              background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-              border: "1px solid rgba(255, 107, 0, 0.25)",
+              background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
+              border: "1px solid rgba(255, 107, 0, 0.2)",
+              borderTop: "1px solid rgba(255, 107, 0, 0.3)",
               boxShadow: `
-                0 3px 0 #000,
-                0 4px 10px rgba(0,0,0,0.3),
-                inset 0 1px 0 rgba(255,255,255,0.05)
+                0 5px 0 #000,
+                0 7px 0 rgba(30,30,30,0.8),
+                0 9px 14px rgba(0,0,0,0.4),
+                inset 0 2px 0 rgba(255,255,255,0.05)
               `,
             }}
           >
