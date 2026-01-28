@@ -4,31 +4,34 @@ import { Phone, MessageCircle, Users, ChevronLeft, ChevronRight } from "lucide-r
 
 const BROKER_NAME = "Tim";
 
-// Three color scheme options
+// Three color scheme options - MORE VISIBLE backgrounds
 const colorSchemes = {
   gunmetal: {
     name: "Gunmetal Steel",
     code: "#2D3134",
     description: "Dark metallic gray — like premium car interior trim",
-    cardBg: "rgba(10, 10, 10, 0.92)",
-    cardBorder: "rgba(255, 255, 255, 0.1)",
-    overlayOpacity: 0.55,
+    cardBg: "rgba(10, 10, 10, 0.88)",
+    cardBorder: "rgba(255, 255, 255, 0.12)",
+    overlayOpacity: 0.35,
+    imageOpacity: 0.65,
   },
   titanium: {
     name: "Brushed Titanium",
     code: "#3A3D40",
     description: "Industrial metallic — high contrast with controls",
-    cardBg: "rgba(5, 5, 5, 0.92)",
-    cardBorder: "rgba(255, 255, 255, 0.12)",
-    overlayOpacity: 0.5,
+    cardBg: "rgba(5, 5, 5, 0.88)",
+    cardBorder: "rgba(255, 255, 255, 0.14)",
+    overlayOpacity: 0.30,
+    imageOpacity: 0.70,
   },
   carbon: {
     name: "Carbon Fiber Dark",
     code: "#1E2124",
     description: "Subtle & sophisticated — keeps the dark luxury feel",
-    cardBg: "rgba(12, 12, 12, 0.9)",
-    cardBorder: "rgba(255, 255, 255, 0.08)",
-    overlayOpacity: 0.6,
+    cardBg: "rgba(12, 12, 12, 0.85)",
+    cardBorder: "rgba(255, 255, 255, 0.10)",
+    overlayOpacity: 0.40,
+    imageOpacity: 0.60,
   },
 };
 
@@ -123,18 +126,18 @@ const DesignMockup = () => {
               backgroundImage: `url(${carInteriorImages.primary})`,
               backgroundPosition: "center top",
               backgroundSize: "cover",
-              opacity: 0.45,
+              opacity: scheme.imageOpacity,
             }}
           />
 
           {/* LAYER 2: Secondary dashboard image for depth */}
           <div 
-            className="absolute inset-0 bg-cover bg-no-repeat mix-blend-lighten"
+            className="absolute inset-0 bg-cover bg-no-repeat mix-blend-screen"
             style={{ 
               backgroundImage: `url(${carInteriorImages.dashboard})`,
               backgroundPosition: "center center",
               backgroundSize: "cover",
-              opacity: 0.25,
+              opacity: 0.35,
             }}
           />
 
