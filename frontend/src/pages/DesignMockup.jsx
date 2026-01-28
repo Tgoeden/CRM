@@ -50,14 +50,14 @@ const DesignMockup = () => {
         </header>
 
         {/* SPACER - Let the windshield/mountain view show */}
-        <div className="flex-1 min-h-[180px]" />
+        <div className="flex-1 min-h-[140px]" />
 
-        {/* Value Proposition - First box, positioned after windshield view */}
+        {/* Value Proposition - First box, moved up to show gear shifter below */}
         <div 
-          className="rounded-lg px-4 py-2.5 mb-4 backdrop-blur-md"
+          className="rounded-lg px-4 py-2.5 mb-5"
           style={{ 
-            backgroundColor: "rgba(0, 0, 0, 0.4)",
-            border: "1px solid rgba(255, 255, 255, 0.12)",
+            backgroundColor: "#000000",
+            border: "1px solid rgba(255, 255, 255, 0.15)",
           }}
         >
           <h2 className="font-heading text-sm font-semibold text-white mb-1">
@@ -80,14 +80,14 @@ const DesignMockup = () => {
         </div>
 
         {/* SPACER - Show gear shifter area */}
-        <div className="h-6" />
+        <div className="h-8" />
 
         {/* Just Researching */}
         <button
-          className="w-full text-left rounded-md px-3 py-2 mb-4 backdrop-blur-md transition-all duration-200 active:scale-[0.98]"
+          className="w-full text-left rounded-md px-3 py-2 mb-5 transition-all duration-200 active:scale-[0.98]"
           style={{ 
-            backgroundColor: "rgba(0, 0, 0, 0.35)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
+            backgroundColor: "#000000",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
           }}
           data-testid="just-researching-btn"
         >
@@ -100,14 +100,14 @@ const DesignMockup = () => {
         </button>
 
         {/* SPACER */}
-        <div className="h-4" />
+        <div className="h-5" />
 
         {/* Start My Search */}
         <button
-          className="w-full text-left rounded-md px-3 py-2 mb-4 backdrop-blur-md transition-all duration-200 active:scale-[0.98]"
+          className="w-full text-left rounded-md px-3 py-2 mb-5 transition-all duration-200 active:scale-[0.98]"
           style={{ 
-            backgroundColor: "rgba(0, 0, 0, 0.35)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
+            backgroundColor: "#000000",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
           }}
           data-testid="start-my-search-btn"
         >
@@ -120,13 +120,13 @@ const DesignMockup = () => {
         </button>
 
         {/* SPACER */}
-        <div className="h-4" />
+        <div className="h-5" />
 
         {/* I'm Ready for Numbers - ORANGE */}
         <button
-          className="w-full text-left rounded-md px-3 py-2.5 mb-4 transition-all duration-200 active:scale-[0.98]"
+          className="w-full text-left rounded-md px-3 py-2.5 mb-5 transition-all duration-200 active:scale-[0.98]"
           style={{ 
-            backgroundColor: "rgba(255, 107, 0, 0.9)",
+            backgroundColor: "#FF6B00",
             boxShadow: "0 0 25px rgba(255, 107, 0, 0.5)",
           }}
           data-testid="ready-for-numbers-btn"
@@ -140,15 +140,15 @@ const DesignMockup = () => {
         </button>
 
         {/* SPACER */}
-        <div className="h-4" />
+        <div className="h-5" />
 
         {/* Action Buttons Row */}
-        <div className="flex gap-3 mb-4">
+        <div className="flex gap-3 mb-5">
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 transition-all duration-200 active:scale-[0.97]"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.35)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
+              backgroundColor: "#000000",
+              border: "1px solid rgba(255, 255, 255, 0.12)",
             }}
             data-testid="call-tim-btn"
           >
@@ -159,10 +159,10 @@ const DesignMockup = () => {
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 transition-all duration-200 active:scale-[0.97]"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.35)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
+              backgroundColor: "#000000",
+              border: "1px solid rgba(255, 255, 255, 0.12)",
             }}
             data-testid="message-tim-btn"
           >
@@ -173,10 +173,10 @@ const DesignMockup = () => {
           </button>
 
           <button
-            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 backdrop-blur-md transition-all duration-200 active:scale-[0.97]"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded px-2 py-1.5 transition-all duration-200 active:scale-[0.97]"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.35)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
+              backgroundColor: "#000000",
+              border: "1px solid rgba(255, 255, 255, 0.12)",
             }}
             data-testid="referral-btn"
           >
@@ -190,17 +190,17 @@ const DesignMockup = () => {
         {/* SPACER */}
         <div className="h-3" />
 
-        {/* Footer - Bright with transparent box */}
+        {/* Footer - Bright orange text with black box */}
         <footer className="text-center">
           <div 
-            className="inline-block px-4 py-2 rounded-md backdrop-blur-md"
+            className="inline-block px-4 py-2 rounded-md"
             style={{ 
-              backgroundColor: "rgba(0, 0, 0, 0.4)",
-              border: "1px solid rgba(255, 107, 0, 0.3)",
+              backgroundColor: "#000000",
+              border: "1px solid rgba(255, 107, 0, 0.4)",
             }}
           >
             <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
-              Built by InVested Partners
+              "Built by InVested Partners"
             </p>
             <p className="font-mono text-xs tracking-wider text-vest-orange font-semibold">
               aka The VEST
