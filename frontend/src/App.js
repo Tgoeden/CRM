@@ -6,6 +6,7 @@ import JustResearching from "@/pages/JustResearching";
 import StartMySearch from "@/pages/StartMySearch";
 import ReadyForNumbers from "@/pages/ReadyForNumbers";
 import MessageTim from "@/pages/MessageTim";
+import DesignMockup from "@/pages/DesignMockup";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomeScreen />} />
+          <Route path="/mockup" element={<DesignMockup />} />
           <Route path="/just-researching" element={<JustResearching />} />
           <Route path="/start-my-search" element={<StartMySearch />} />
           <Route path="/ready-for-numbers" element={<ReadyForNumbers />} />
