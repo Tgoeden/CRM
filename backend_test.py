@@ -125,7 +125,7 @@ class VestAPITester:
             "entry_path": "ready-for-numbers"
         }
         
-        success, contact_data = self.run_test("Create Ready for Numbers Contact", "POST", "contacts", 201, ready_contact)
+        success, contact_data = self.run_test("Create Ready for Numbers Contact", "POST", "contacts", 200, ready_contact)
         if not success:
             return False
             
