@@ -144,7 +144,7 @@ class VestAPITester:
             "entry_path": "ready-for-numbers"  # Advancing from SEARCHING to READY
         }
         
-        success, updated_contact = self.run_test("Update Existing Contact (Forward Progression)", "POST", "contacts", 201, duplicate_contact)
+        success, updated_contact = self.run_test("Update Existing Contact (Forward Progression)", "POST", "contacts", 200, duplicate_contact)
         if not success:
             return False
             
