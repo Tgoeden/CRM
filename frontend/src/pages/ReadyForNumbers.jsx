@@ -95,8 +95,8 @@ const ReadyForNumbers = () => {
 
   // Check for existing contact on mount
   useEffect(() => {
-    const storedContactId = localStorage.getItem("vestContactId");
-    const storedContactName = localStorage.getItem("vestContactName");
+    const storedContactId = localStorage.getItem("vest_contact_id");
+    const storedContactName = localStorage.getItem("vest_contact_name");
     
     if (storedContactId) {
       setContactId(storedContactId);
