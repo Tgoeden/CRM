@@ -7,6 +7,8 @@ import StartMySearch from "@/pages/StartMySearch";
 import ReadyForNumbers from "@/pages/ReadyForNumbers";
 import MessageTim from "@/pages/MessageTim";
 import DesignMockup from "@/pages/DesignMockup";
+import CRMDashboard from "@/pages/CRMDashboard";
+import CRMContactView from "@/pages/CRMContactView";
 
 function App() {
   return (
@@ -19,6 +21,8 @@ function App() {
           <Route path="/start-my-search" element={<StartMySearch />} />
           <Route path="/ready-for-numbers" element={<ReadyForNumbers />} />
           <Route path="/message" element={<MessageTim />} />
+          <Route path="/crm" element={<CRMDashboard />} />
+          <Route path="/crm/contact/:contactId" element={<CRMContactView />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="top-center" theme="dark" />
