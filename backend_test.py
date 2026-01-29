@@ -710,6 +710,14 @@ def main():
         ("A2 Checklist Retrieval", tester.test_a2_checklist_retrieval),
         ("Broker Tasks", tester.test_broker_tasks),
         ("A2 Checklist Validation", tester.test_a2_checklist_validation),
+        ("Broker Authentication", tester.test_broker_authentication),
+        ("Client Messages", tester.test_client_messages),
+        ("Broker Responses", tester.test_broker_responses),
+        ("Message Threads", tester.test_message_threads),
+        ("Call Logging", tester.test_call_logging),
+        ("Communication Summary", tester.test_communication_summary),
+        ("Broker Notifications", tester.test_broker_notifications),
+        ("Message Read Status", tester.test_message_read_status),
     ]
     
     failed_tests = []
