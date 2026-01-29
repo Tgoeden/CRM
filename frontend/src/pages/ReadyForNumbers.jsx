@@ -75,11 +75,22 @@ const ReadyForNumbers = () => {
     money_down: "",
     timeline: "",
     has_trade_in: false,
+    // Trade-in details
+    trade_in_year: "",
+    trade_in_make: "",
+    trade_in_model: "",
+    trade_in_trim: "",
+    trade_in_condition: "",
+    trade_in_needs: "",
+    trade_in_payoff: "",
+    trade_in_lender: "",
+    // Optional
     specific_vehicle: "",
     has_preapproved_financing: false,
     credit_score_range: "",
     special_requests: "",
-    referral_source: ""
+    referral_source: "",
+    comments: ""
   });
 
   // Check for existing contact on mount
