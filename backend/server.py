@@ -1137,7 +1137,7 @@ async def send_client_message(input: MessageCreate):
 
 
 @api_router.post("/messages/broker", response_model=MessageResponse)
-async def send_broker_response(input: BrokerMessageCreate, authorization: str = None):
+async def send_broker_response(input: BrokerMessageCreate, authorization: Optional[str] = Header(None)):
     """Broker responds to a client - logged, timestamped, immutable, does NOT advance deal"""
     
     # Verify broker is authenticated
