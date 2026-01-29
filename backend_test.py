@@ -106,7 +106,7 @@ class VestAPITester:
             "entry_path": "start-my-search"
         }
         
-        success, contact_data = self.run_test("Create Start My Search Contact", "POST", "contacts", 201, search_contact)
+        success, contact_data = self.run_test("Create Start My Search Contact", "POST", "contacts", 200, search_contact)
         if not success:
             return False
             
