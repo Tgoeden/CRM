@@ -235,7 +235,7 @@ const HomeScreen = () => {
           </button>
 
           <button
-            onClick={() => navigate("/message")}
+            onClick={() => handleMessage()}
             className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
             style={{ 
               background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
