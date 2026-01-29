@@ -521,6 +521,21 @@ async def update_broker_task(task_id: str, status: str):
     return {"message": f"Task updated to {status}"}
 
 # Contacts
+@api_router.get("/contacts", response_model=List[Contact])
+async def get_all_contacts():
+    """Get all contacts for CRM dashboard"""
+    contacts = await db.contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    
+    result = []
+    for contact in contacts:
+        if isinstance(contact.get('created_at'), str):
+            contact['created_at'] = datetime.fromisoformat(contact['created_at'])
+        if isinstance(contact.get('updated_at'), str):
+            contact['updated_at'] = datetime.fromisoformat(contact['updated_at'])
+        result.append(Contact(**contact))
+    
+    return result
+
 @api_router.post("/contacts", response_model=Contact)
 async def create_contact(input: ContactCreate):
     """Create a new contact when client enters Start My Search or Ready for Numbers"""
