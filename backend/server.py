@@ -1222,13 +1222,17 @@ async def get_unread_message_count(contact_id: str):
 @api_router.patch("/messages/{message_id}/read")
 async def mark_message_read(message_id: str):
     """Mark a message as read"""
-    result = await db.messages.update_one(
-        {"id": message_id},
-        {"$set": {"is_read": True}}
-    )
-    
-    if result.modified_count == 0:
+    # First check if message exists
+    message = await db.messages.find_one({"id": message_id})
+    if not message:
         raise HTTPException(status_code=404, detail="Message not found")
+    
+    # Update if not already read (idempotent operation)
+    if not message.get("is_read", False):
+        await db.messages.update_one(
+            {"id": message_id},
+            {"$set": {"is_read": True}}
+        )
     
     return {"success": True}
 
