@@ -9,6 +9,7 @@ import MessageTim from "@/pages/MessageTim";
 import DesignMockup from "@/pages/DesignMockup";
 import CRMDashboard from "@/pages/CRMDashboard";
 import CRMContactView from "@/pages/CRMContactView";
+import BrokerLogin from "@/pages/BrokerLogin";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/ready-for-numbers" element={<ReadyForNumbers />} />
           <Route path="/message" element={<MessageTim />} />
           <Route path="/crm" element={<CRMDashboard />} />
+          <Route path="/crm/login" element={<BrokerLogin />} />
           <Route path="/crm/contact/:contactId" element={<CRMContactView />} />
         </Routes>
       </BrowserRouter>
