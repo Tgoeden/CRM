@@ -62,8 +62,8 @@ const BrokerLogin = () => {
       });
       
       // Store token and broker info
-      localStorage.setItem("vestBrokerToken", response.data.access_token);
-      localStorage.setItem("vestBrokerInfo", JSON.stringify(response.data.broker));
+      localStorage.setItem("vest_broker_token", response.data.access_token);
+      localStorage.setItem("vest_broker_info", JSON.stringify(response.data.broker));
       
       toast.success(`Welcome back, ${response.data.broker.name}!`);
       navigate("/crm");
@@ -103,8 +103,8 @@ const BrokerLogin = () => {
       });
       
       // Store token and broker info
-      localStorage.setItem("vestBrokerToken", response.data.access_token);
-      localStorage.setItem("vestBrokerInfo", JSON.stringify(response.data.broker));
+      localStorage.setItem("vest_broker_token", response.data.access_token);
+      localStorage.setItem("vest_broker_info", JSON.stringify(response.data.broker));
       
       toast.success("Master account created! Welcome to The VEST CRM.");
       navigate("/crm");
