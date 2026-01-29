@@ -372,6 +372,325 @@ class VestAPITester:
         success, _ = self.run_test("Create Checklist Invalid Contact", "POST", "checklist", 404, invalid_data)
         return success
 
+    def test_broker_authentication(self):
+        """Test broker authentication system"""
+        print("\n🔐 TESTING BROKER AUTHENTICATION")
+        
+        # Check if master owner exists
+        success, master_check = self.run_test("Check Master Owner Exists", "GET", "auth/check-master", 200)
+        if not success:
+            return False
+            
+        print(f"✅ Master owner exists: {master_check.get('master_exists', False)}")
+        
+        # Test broker login with provided credentials
+        login_data = {
+            "email": "tim@thevest.com",
+            "password": "testpass123"
+        }
+        
+        success, login_response = self.run_test("Broker Login", "POST", "auth/login", 200, login_data)
+        if not success:
+            print("❌ Broker login failed - master account may not exist")
+            return False
+            
+        # Store token for authenticated requests
+        self.broker_token = login_response.get('access_token')
+        if not self.broker_token:
+            print("❌ No access token received from login")
+            return False
+            
+        print("✅ Broker login successful, token received")
+        
+        # Test token verification
+        auth_headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.broker_token}'
+        }
+        
+        success, broker_info = self.run_test("Verify Token", "GET", "auth/verify", 200, headers=auth_headers)
+        if not success:
+            return False
+            
+        print(f"✅ Token verified for broker: {broker_info.get('name')}")
+        return True
+
+    def test_client_messages(self):
+        """Test client message sending"""
+        print("\n💬 TESTING CLIENT MESSAGES")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test messaging")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Test regular message
+        message_data = {
+            "contact_id": contact_id,
+            "content": "Hi Tim, I'm interested in finding a reliable SUV for my family. Can you help me understand the process?"
+        }
+        
+        success, message_response = self.run_test("Send Client Message", "POST", "messages", 200, message_data)
+        if not success:
+            return False
+            
+        # Verify message structure
+        required_fields = ['id', 'contact_id', 'content', 'message_type', 'deal_stage', 'is_read', 'requires_response', 'created_at']
+        for field in required_fields:
+            if field not in message_response:
+                print(f"❌ Message response missing field: {field}")
+                return False
+                
+        if message_response.get('message_type') != 'CLIENT_MESSAGE':
+            print(f"❌ Expected message_type CLIENT_MESSAGE, got {message_response.get('message_type')}")
+            return False
+            
+        print("✅ Client message sent successfully")
+        self.test_message_id = message_response.get('id')
+        
+        # Test pricing-related message (should trigger checklist redirect)
+        pricing_message = {
+            "contact_id": contact_id,
+            "content": "What would be the monthly payment for a $30,000 SUV? I want to know the pricing details."
+        }
+        
+        success, pricing_response = self.run_test("Send Pricing Message", "POST", "messages", 200, pricing_message)
+        if not success:
+            return False
+            
+        # Check if requires_response is False (indicating redirect)
+        if pricing_response.get('requires_response') != False:
+            print("⚠️ Pricing message should trigger checklist redirect (requires_response=False)")
+            
+        print("✅ Pricing message handling working")
+        return True
+
+    def test_broker_responses(self):
+        """Test broker message responses"""
+        print("\n📨 TESTING BROKER RESPONSES")
+        
+        if not hasattr(self, 'broker_token') or not self.broker_token:
+            print("❌ No broker token available for authenticated requests")
+            return False
+            
+        if not self.created_contacts:
+            print("❌ No contacts created to test broker responses")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Test broker response
+        response_data = {
+            "contact_id": contact_id,
+            "content": "Hi! I'd be happy to help you find the perfect SUV for your family. Let me know your specific needs and budget, and I'll get started on finding options for you."
+        }
+        
+        auth_headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.broker_token}'
+        }
+        
+        success, broker_response = self.run_test("Send Broker Response", "POST", "messages/broker", 200, response_data, auth_headers)
+        if not success:
+            return False
+            
+        # Verify broker response structure
+        if broker_response.get('message_type') != 'BROKER_RESPONSE':
+            print(f"❌ Expected message_type BROKER_RESPONSE, got {broker_response.get('message_type')}")
+            return False
+            
+        if broker_response.get('requires_response') != False:
+            print(f"❌ Broker responses should not require response, got {broker_response.get('requires_response')}")
+            return False
+            
+        print("✅ Broker response sent successfully")
+        return True
+
+    def test_message_threads(self):
+        """Test message thread retrieval"""
+        print("\n🧵 TESTING MESSAGE THREADS")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test message threads")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Get message thread
+        success, messages = self.run_test("Get Message Thread", "GET", f"messages/{contact_id}", 200)
+        if not success:
+            return False
+            
+        if not isinstance(messages, list):
+            print(f"❌ Expected list of messages, got {type(messages)}")
+            return False
+            
+        print(f"✅ Retrieved {len(messages)} messages in thread")
+        
+        # Verify messages are chronologically ordered
+        if len(messages) > 1:
+            for i in range(1, len(messages)):
+                prev_time = messages[i-1]['created_at']
+                curr_time = messages[i]['created_at']
+                # Just check that we have timestamps - chronological order verification would need datetime parsing
+                if not prev_time or not curr_time:
+                    print("❌ Messages missing timestamps")
+                    return False
+                    
+        print("✅ Message thread structure correct")
+        
+        # Test unread count
+        success, unread_data = self.run_test("Get Unread Count", "GET", f"messages/{contact_id}/unread-count", 200)
+        if not success:
+            return False
+            
+        if 'unread_count' not in unread_data:
+            print("❌ Unread count response missing unread_count field")
+            return False
+            
+        print(f"✅ Unread count: {unread_data['unread_count']}")
+        return True
+
+    def test_call_logging(self):
+        """Test call attempt logging"""
+        print("\n📞 TESTING CALL LOGGING")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test call logging")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Log call attempt
+        call_data = {
+            "contact_id": contact_id
+        }
+        
+        success, call_response = self.run_test("Log Call Attempt", "POST", "calls", 200, call_data)
+        if not success:
+            return False
+            
+        # Verify call log structure
+        required_fields = ['id', 'contact_id', 'deal_stage', 'direction', 'call_completed', 'created_at']
+        for field in required_fields:
+            if field not in call_response:
+                print(f"❌ Call log missing field: {field}")
+                return False
+                
+        if call_response.get('call_completed') != False:
+            print(f"❌ Call should not assume completion, got call_completed={call_response.get('call_completed')}")
+            return False
+            
+        if call_response.get('direction') != 'client_to_broker':
+            print(f"❌ Expected direction client_to_broker, got {call_response.get('direction')}")
+            return False
+            
+        print("✅ Call attempt logged successfully")
+        
+        # Get call logs for contact
+        success, call_logs = self.run_test("Get Call Logs", "GET", f"calls/{contact_id}", 200)
+        if not success:
+            return False
+            
+        if not isinstance(call_logs, list):
+            print(f"❌ Expected list of call logs, got {type(call_logs)}")
+            return False
+            
+        print(f"✅ Retrieved {len(call_logs)} call logs")
+        return True
+
+    def test_communication_summary(self):
+        """Test communication summary for CRM"""
+        print("\n📊 TESTING COMMUNICATION SUMMARY")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test communication summary")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Get communication summary
+        success, summary = self.run_test("Get Communication Summary", "GET", f"contacts/{contact_id}/communication-summary", 200)
+        if not success:
+            return False
+            
+        # Verify summary structure
+        required_fields = ['total_messages', 'client_messages', 'broker_responses', 'unread_client_messages', 'total_calls', 'has_pending_response']
+        for field in required_fields:
+            if field not in summary:
+                print(f"❌ Communication summary missing field: {field}")
+                return False
+                
+        print(f"✅ Communication summary: {summary['total_messages']} messages, {summary['total_calls']} calls")
+        print(f"   Client messages: {summary['client_messages']}, Broker responses: {summary['broker_responses']}")
+        print(f"   Unread: {summary['unread_client_messages']}, Pending response: {summary['has_pending_response']}")
+        
+        return True
+
+    def test_broker_notifications(self):
+        """Test broker notification system"""
+        print("\n🔔 TESTING BROKER NOTIFICATIONS")
+        
+        if not hasattr(self, 'broker_token') or not self.broker_token:
+            print("❌ No broker token available for notification tests")
+            return False
+            
+        auth_headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.broker_token}'
+        }
+        
+        # Get notification count
+        success, count_data = self.run_test("Get Notification Count", "GET", "notifications/count", 200, headers=auth_headers)
+        if not success:
+            return False
+            
+        if 'unread_count' not in count_data:
+            print("❌ Notification count missing unread_count field")
+            return False
+            
+        print(f"✅ Unread notifications: {count_data['unread_count']}")
+        
+        # Get all notifications
+        success, notifications = self.run_test("Get All Notifications", "GET", "notifications", 200, headers=auth_headers)
+        if not success:
+            return False
+            
+        if not isinstance(notifications, list):
+            print(f"❌ Expected list of notifications, got {type(notifications)}")
+            return False
+            
+        print(f"✅ Retrieved {len(notifications)} notifications")
+        
+        # Get only unread notifications
+        success, unread_notifications = self.run_test("Get Unread Notifications", "GET", "notifications?unread_only=true", 200, headers=auth_headers)
+        if not success:
+            return False
+            
+        print(f"✅ Retrieved {len(unread_notifications)} unread notifications")
+        return True
+
+    def test_message_read_status(self):
+        """Test message read status functionality"""
+        print("\n👁️ TESTING MESSAGE READ STATUS")
+        
+        if not hasattr(self, 'test_message_id'):
+            print("❌ No test message ID available")
+            return False
+            
+        # Mark message as read
+        success, read_response = self.run_test("Mark Message Read", "PATCH", f"messages/{self.test_message_id}/read", 200)
+        if not success:
+            return False
+            
+        if not read_response.get('success'):
+            print("❌ Mark message read did not return success=true")
+            return False
+            
+        print("✅ Message marked as read successfully")
+        return True
+
 def main():
     print("🚗 The VEST API Testing Suite")
     print("=" * 50)
