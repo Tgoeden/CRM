@@ -376,6 +376,130 @@ async def delete_education_topic(topic_id: str):
     
     return {"message": f"Topic {topic_id} deleted"}
 
+
+# ============== A2 CHECKLIST ROUTES ==============
+
+@api_router.post("/checklist", response_model=A2Checklist)
+async def create_a2_checklist(input: A2ChecklistCreate):
+    """Submit A2 Checklist - creates checklist, updates contact status, creates broker task"""
+    
+    # Verify contact exists
+    contact = await db.contacts.find_one({"id": input.contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    # Check if checklist already exists for this contact
+    existing = await db.checklists.find_one({"contact_id": input.contact_id}, {"_id": 0})
+    if existing:
+        # Update existing checklist
+        update_data = input.model_dump()
+        update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        update_data["is_complete"] = True
+        
+        await db.checklists.update_one(
+            {"contact_id": input.contact_id},
+            {"$set": update_data}
+        )
+        
+        updated = await db.checklists.find_one({"contact_id": input.contact_id}, {"_id": 0})
+        await log_activity(input.contact_id, "A2_CHECKLIST_UPDATED", "A2 Checklist updated")
+        
+        return A2Checklist(**updated)
+    
+    # Create new checklist
+    checklist = A2Checklist(**input.model_dump())
+    
+    doc = checklist.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    doc['vehicle_condition'] = doc['vehicle_condition'].value
+    doc['timeline'] = doc['timeline'].value
+    
+    await db.checklists.insert_one(doc)
+    
+    # Update contact status to READY
+    await db.contacts.update_one(
+        {"id": input.contact_id},
+        {
+            "$set": {
+                "status": ClientStatus.READY.value,
+                "crm_tag": "hot-lead",
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    # Create broker task
+    task = BrokerTask(
+        contact_id=input.contact_id,
+        title=f"Review A2 Checklist for {contact['name']}",
+        description=f"Client has completed their A2 Checklist and is ready for numbers. Vehicle interest: {input.vehicle_condition.value}, Timeline: {input.timeline.value}",
+        task_type="A2_REVIEW",
+        priority="high"
+    )
+    
+    task_doc = task.model_dump()
+    task_doc['created_at'] = task_doc['created_at'].isoformat()
+    if task_doc.get('completed_at'):
+        task_doc['completed_at'] = task_doc['completed_at'].isoformat()
+    
+    await db.broker_tasks.insert_one(task_doc)
+    
+    # Log activities
+    await log_activity(input.contact_id, "A2_CHECKLIST_COMPLETED", "A2 Checklist submitted")
+    await log_activity(input.contact_id, "STATUS_ADVANCED", "Advanced to READY status")
+    await log_activity(input.contact_id, "TASK_CREATED", f"Task created: Review A2 Checklist")
+    
+    return checklist
+
+@api_router.get("/checklist/{contact_id}", response_model=A2Checklist)
+async def get_a2_checklist(contact_id: str):
+    """Get A2 Checklist for a contact"""
+    checklist = await db.checklists.find_one({"contact_id": contact_id}, {"_id": 0})
+    
+    if not checklist:
+        raise HTTPException(status_code=404, detail="Checklist not found")
+    
+    return A2Checklist(**checklist)
+
+
+# ============== BROKER TASKS ROUTES ==============
+
+@api_router.get("/tasks", response_model=List[BrokerTask])
+async def get_broker_tasks(status: Optional[str] = None):
+    """Get all broker tasks, optionally filtered by status"""
+    query = {}
+    if status:
+        query["status"] = status
+    
+    tasks = await db.broker_tasks.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    result = []
+    for task in tasks:
+        if isinstance(task.get('created_at'), str):
+            task['created_at'] = datetime.fromisoformat(task['created_at'])
+        if task.get('completed_at') and isinstance(task['completed_at'], str):
+            task['completed_at'] = datetime.fromisoformat(task['completed_at'])
+        result.append(BrokerTask(**task))
+    
+    return result
+
+@api_router.patch("/tasks/{task_id}")
+async def update_broker_task(task_id: str, status: str):
+    """Update broker task status"""
+    task = await db.broker_tasks.find_one({"id": task_id}, {"_id": 0})
+    
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    update_data = {"status": status}
+    if status == "completed":
+        update_data["completed_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.broker_tasks.update_one({"id": task_id}, {"$set": update_data})
+    
+    return {"message": f"Task updated to {status}"}
+
 # Contacts
 @api_router.post("/contacts", response_model=Contact)
 async def create_contact(input: ContactCreate):
