@@ -1,6 +1,12 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Phone, MessageCircle, Users } from "lucide-react";
+import { toast } from "sonner";
+import axios from "axios";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const BROKER_PHONE = "970-405-8228";
 const BROKER_NAME = "Tim";
@@ -10,9 +16,38 @@ const backseatImage = "https://customer-assets.emergentagent.com/job_clientdealc
 
 const HomeScreen = () => {
   const navigate = useNavigate();
+  const [contactId, setContactId] = useState(null);
 
-  const handleCall = () => {
+  useEffect(() => {
+    // Check for stored contact ID in localStorage
+    const storedContactId = localStorage.getItem("vest_contact_id");
+    if (storedContactId) {
+      setContactId(storedContactId);
+    }
+  }, []);
+
+  const handleCall = async () => {
+    // Log the call attempt if we have a contact
+    if (contactId) {
+      try {
+        await axios.post(`${API}/calls`, {
+          contact_id: contactId
+        });
+      } catch (error) {
+        console.error("Error logging call:", error);
+      }
+    }
+    // Initiate the call
     window.location.href = `tel:${BROKER_PHONE}`;
+  };
+
+  const handleMessage = () => {
+    if (contactId) {
+      navigate(`/message?contactId=${contactId}`);
+    } else {
+      // No contact yet - navigate to message page which will prompt to start search
+      navigate("/message");
+    }
   };
 
   return (
