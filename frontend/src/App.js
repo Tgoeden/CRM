@@ -24,6 +24,7 @@ function App() {
           <Route path="/message" element={<MessageTim />} />
           <Route path="/crm" element={<CRMDashboard />} />
           <Route path="/crm/login" element={<BrokerLogin />} />
+          <Route path="/broker-login" element={<BrokerLogin />} />
           <Route path="/crm/contact/:contactId" element={<CRMContactView />} />
         </Routes>
       </BrowserRouter>
