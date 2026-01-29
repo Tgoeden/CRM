@@ -55,7 +55,7 @@ const JustResearching = () => {
   }, []);
 
   const nextTopic = () => {
-    if (currentIndex < EDUCATION_TOPICS.length - 1) {
+    if (currentIndex < topics.length - 1) {
       setCurrentIndex(currentIndex + 1);
     }
   };
@@ -66,7 +66,23 @@ const JustResearching = () => {
     }
   };
 
-  const currentTopic = EDUCATION_TOPICS[currentIndex];
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-vest-black flex items-center justify-center">
+        <Loader2 size={40} className="text-vest-orange animate-spin" />
+      </div>
+    );
+  }
+
+  if (topics.length === 0) {
+    return (
+      <div className="min-h-screen bg-vest-black flex items-center justify-center">
+        <p className="text-vest-gray">No education content available</p>
+      </div>
+    );
+  }
+
+  const currentTopic = topics[currentIndex];
   const IconComponent = iconMap[currentTopic.icon] || HelpCircle;
 
   return (
