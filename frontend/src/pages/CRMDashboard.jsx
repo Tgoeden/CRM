@@ -12,7 +12,9 @@ import {
   RefreshCw,
   LogOut,
   UserPlus,
-  Settings
+  Settings,
+  MessageCircle,
+  Bell
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
@@ -31,6 +33,8 @@ const CRMDashboard = () => {
   const navigate = useNavigate();
   const [contacts, setContacts] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationCount, setNotificationCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [broker, setBroker] = useState(null);
@@ -40,11 +44,11 @@ const CRMDashboard = () => {
   }, []);
 
   const checkAuth = async () => {
-    const token = localStorage.getItem("vestBrokerToken");
-    const brokerInfo = localStorage.getItem("vestBrokerInfo");
+    const token = localStorage.getItem("vest_broker_token");
+    const brokerInfo = localStorage.getItem("vest_broker_info");
     
     if (!token) {
-      navigate("/broker-login");
+      navigate("/crm/login");
       return;
     }
 
@@ -57,21 +61,26 @@ const CRMDashboard = () => {
       fetchData();
     } catch (error) {
       // Token invalid, redirect to login
-      localStorage.removeItem("vestBrokerToken");
-      localStorage.removeItem("vestBrokerInfo");
-      navigate("/broker-login");
+      localStorage.removeItem("vest_broker_token");
+      localStorage.removeItem("vest_broker_info");
+      navigate("/crm/login");
     }
   };
 
   const fetchData = async () => {
     setLoading(true);
+    const token = localStorage.getItem("vest_broker_token");
     try {
-      const [contactsRes, tasksRes] = await Promise.all([
+      const [contactsRes, tasksRes, notifCountRes] = await Promise.all([
         axios.get(`${API}/contacts`),
-        axios.get(`${API}/tasks?status=pending`)
+        axios.get(`${API}/tasks?status=pending`),
+        axios.get(`${API}/notifications/count`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: { unread_count: 0 } }))
       ]);
       setContacts(contactsRes.data || []);
       setTasks(tasksRes.data || []);
+      setNotificationCount(notifCountRes.data?.unread_count || 0);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -80,10 +89,10 @@ const CRMDashboard = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("vestBrokerToken");
-    localStorage.removeItem("vestBrokerInfo");
+    localStorage.removeItem("vest_broker_token");
+    localStorage.removeItem("vest_broker_info");
     toast.success("Logged out successfully");
-    navigate("/broker-login");
+    navigate("/crm/login");
   };
 
   const formatDate = (dateString) => {
