@@ -188,6 +188,72 @@ class EducationTopicUpdate(BaseModel):
     icon: Optional[str] = None
 
 
+# ============== A2 CHECKLIST MODELS ==============
+
+class A2ChecklistCreate(BaseModel):
+    contact_id: str
+    # Required fields
+    street_address: str
+    city: str
+    state: str
+    zip_code: str
+    vehicle_condition: VehicleCondition  # NEW, USED, EITHER
+    vehicle_types: List[str]  # Car, Truck, SUV, Van, Sports Car, Luxury, Other
+    budget_range: str
+    payment_expectation: str  # Can be "0" but required
+    money_down: str  # Can be "0" but required
+    timeline: Timeline
+    has_trade_in: bool
+    # Optional fields
+    specific_vehicle: Optional[str] = None
+    has_preapproved_financing: Optional[bool] = None
+    credit_score_range: Optional[str] = None
+    special_requests: Optional[str] = None
+    referral_source: Optional[str] = None
+
+class A2Checklist(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    contact_id: str
+    # Required fields
+    street_address: str
+    city: str
+    state: str
+    zip_code: str
+    vehicle_condition: VehicleCondition
+    vehicle_types: List[str]
+    budget_range: str
+    payment_expectation: str
+    money_down: str
+    timeline: Timeline
+    has_trade_in: bool
+    # Optional fields
+    specific_vehicle: Optional[str] = None
+    has_preapproved_financing: Optional[bool] = None
+    credit_score_range: Optional[str] = None
+    special_requests: Optional[str] = None
+    referral_source: Optional[str] = None
+    # Metadata
+    is_complete: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BrokerTask(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    contact_id: str
+    title: str
+    description: Optional[str] = None
+    task_type: str  # "A2_REVIEW", "FOLLOW_UP", "CALL_CLIENT", etc.
+    priority: str = "normal"  # "low", "normal", "high", "urgent"
+    status: str = "pending"  # "pending", "in_progress", "completed"
+    due_date: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    completed_at: Optional[datetime] = None
+
+
 # ============== HELPER FUNCTIONS ==============
 
 def get_crm_tag(status: ClientStatus) -> str:
