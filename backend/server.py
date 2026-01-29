@@ -204,12 +204,22 @@ class A2ChecklistCreate(BaseModel):
     money_down: str  # Can be "0" but required
     timeline: Timeline
     has_trade_in: bool
+    # Trade-in details (optional, shown when has_trade_in is True)
+    trade_in_year: Optional[str] = None
+    trade_in_make: Optional[str] = None
+    trade_in_model: Optional[str] = None
+    trade_in_trim: Optional[str] = None
+    trade_in_condition: Optional[str] = None
+    trade_in_needs: Optional[str] = None  # Any repairs/issues needed
+    trade_in_payoff: Optional[str] = None  # Estimated payoff amount
+    trade_in_lender: Optional[str] = None  # Lender financed with
     # Optional fields
     specific_vehicle: Optional[str] = None
     has_preapproved_financing: Optional[bool] = None
     credit_score_range: Optional[str] = None
     special_requests: Optional[str] = None
     referral_source: Optional[str] = None
+    comments: Optional[str] = None  # General comments box
 
 class A2Checklist(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -228,12 +238,22 @@ class A2Checklist(BaseModel):
     money_down: str
     timeline: Timeline
     has_trade_in: bool
+    # Trade-in details (optional)
+    trade_in_year: Optional[str] = None
+    trade_in_make: Optional[str] = None
+    trade_in_model: Optional[str] = None
+    trade_in_trim: Optional[str] = None
+    trade_in_condition: Optional[str] = None
+    trade_in_needs: Optional[str] = None
+    trade_in_payoff: Optional[str] = None
+    trade_in_lender: Optional[str] = None
     # Optional fields
     specific_vehicle: Optional[str] = None
     has_preapproved_financing: Optional[bool] = None
     credit_score_range: Optional[str] = None
     special_requests: Optional[str] = None
     referral_source: Optional[str] = None
+    comments: Optional[str] = None
     # Metadata
     is_complete: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
