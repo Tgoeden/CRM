@@ -711,7 +711,7 @@ async def get_current_broker_info(authorization: str = None):
     from fastapi import Header
     
 @api_router.get("/auth/verify")
-async def verify_token(authorization: str = None):
+async def verify_token(authorization: Optional[str] = Header(None)):
     """Verify if token is valid"""
     if not authorization:
         raise HTTPException(status_code=401, detail="No authorization header")
@@ -734,7 +734,7 @@ async def verify_token(authorization: str = None):
     )
 
 @api_router.post("/auth/create-broker", response_model=BrokerResponse)
-async def create_broker(input: BrokerCreate, authorization: str = None):
+async def create_broker(input: BrokerCreate, authorization: Optional[str] = Header(None)):
     """Create a new broker (Master owner only)"""
     current_broker = await get_current_broker(authorization)
     
@@ -773,7 +773,7 @@ async def create_broker(input: BrokerCreate, authorization: str = None):
     )
 
 @api_router.get("/auth/brokers", response_model=List[BrokerResponse])
-async def get_all_brokers(authorization: str = None):
+async def get_all_brokers(authorization: Optional[str] = Header(None)):
     """Get all brokers (Master owner only)"""
     current_broker = await get_current_broker(authorization)
     
@@ -791,7 +791,7 @@ async def get_all_brokers(authorization: str = None):
     return result
 
 @api_router.patch("/auth/brokers/{broker_id}/toggle")
-async def toggle_broker_status(broker_id: str, authorization: str = None):
+async def toggle_broker_status(broker_id: str, authorization: Optional[str] = Header(None)):
     """Activate/deactivate a broker (Master owner only)"""
     current_broker = await get_current_broker(authorization)
     
@@ -1302,7 +1302,7 @@ async def get_call_logs(contact_id: str):
 # ============== BROKER NOTIFICATION ROUTES ==============
 
 @api_router.get("/notifications")
-async def get_broker_notifications(authorization: str = None, unread_only: bool = False):
+async def get_broker_notifications(authorization: Optional[str] = Header(None), unread_only: bool = False):
     """Get broker notifications - requires authentication"""
     
     broker = await get_current_broker(authorization)
@@ -1323,7 +1323,7 @@ async def get_broker_notifications(authorization: str = None, unread_only: bool 
 
 
 @api_router.get("/notifications/count")
-async def get_notification_count(authorization: str = None):
+async def get_notification_count(authorization: Optional[str] = Header(None)):
     """Get count of unread notifications"""
     
     broker = await get_current_broker(authorization)
@@ -1335,7 +1335,7 @@ async def get_notification_count(authorization: str = None):
 
 
 @api_router.patch("/notifications/{notification_id}/read")
-async def mark_notification_read(notification_id: str, authorization: str = None):
+async def mark_notification_read(notification_id: str, authorization: Optional[str] = Header(None)):
     """Mark a notification as read"""
     
     broker = await get_current_broker(authorization)
@@ -1354,7 +1354,7 @@ async def mark_notification_read(notification_id: str, authorization: str = None
 
 
 @api_router.patch("/notifications/read-all")
-async def mark_all_notifications_read(authorization: str = None):
+async def mark_all_notifications_read(authorization: Optional[str] = Header(None)):
     """Mark all notifications as read"""
     
     broker = await get_current_broker(authorization)
