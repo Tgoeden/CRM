@@ -211,19 +211,92 @@ async def log_activity(contact_id: str, action: str, details: str = None):
 async def root():
     return {"message": "The VEST API - Built by InVested Partners"}
 
-# Education Topics
+# Education Topics - Now database-backed with CRUD
 @api_router.get("/education", response_model=List[EducationTopic])
 async def get_education_topics():
     """Get all education topics for Just Researching flow"""
-    return EDUCATION_TOPICS
+    # Check database first
+    db_topics = await db.education_topics.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    
+    if db_topics:
+        return db_topics
+    
+    # If no topics in database, seed with defaults and return them
+    for topic in DEFAULT_EDUCATION_TOPICS:
+        await db.education_topics.update_one(
+            {"id": topic["id"]},
+            {"$set": topic},
+            upsert=True
+        )
+    
+    return DEFAULT_EDUCATION_TOPICS
 
 @api_router.get("/education/{topic_id}", response_model=EducationTopic)
 async def get_education_topic(topic_id: str):
     """Get a specific education topic"""
-    for topic in EDUCATION_TOPICS:
-        if topic["id"] == topic_id:
-            return topic
+    topic = await db.education_topics.find_one({"id": topic_id}, {"_id": 0})
+    if topic:
+        return topic
+    
+    # Check defaults
+    for t in DEFAULT_EDUCATION_TOPICS:
+        if t["id"] == topic_id:
+            return t
+    
     raise HTTPException(status_code=404, detail="Topic not found")
+
+@api_router.post("/education", response_model=EducationTopic)
+async def create_education_topic(input: EducationTopicCreate):
+    """Create a new education topic (Broker admin)"""
+    # Check if topic with same ID exists
+    existing = await db.education_topics.find_one({"id": input.id})
+    if existing:
+        raise HTTPException(status_code=400, detail="Topic with this ID already exists")
+    
+    topic = input.model_dump()
+    await db.education_topics.insert_one(topic)
+    
+    return topic
+
+@api_router.patch("/education/{topic_id}", response_model=EducationTopic)
+async def update_education_topic(topic_id: str, input: EducationTopicUpdate):
+    """Update an education topic (Broker admin)"""
+    topic = await db.education_topics.find_one({"id": topic_id}, {"_id": 0})
+    
+    if not topic:
+        # Check if it's a default topic, if so seed it first
+        default_topic = None
+        for t in DEFAULT_EDUCATION_TOPICS:
+            if t["id"] == topic_id:
+                default_topic = t
+                break
+        
+        if default_topic:
+            await db.education_topics.insert_one(default_topic)
+            topic = default_topic
+        else:
+            raise HTTPException(status_code=404, detail="Topic not found")
+    
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    
+    if update_data:
+        await db.education_topics.update_one(
+            {"id": topic_id},
+            {"$set": update_data}
+        )
+    
+    updated = await db.education_topics.find_one({"id": topic_id}, {"_id": 0})
+    return updated
+
+@api_router.delete("/education/{topic_id}")
+async def delete_education_topic(topic_id: str):
+    """Delete an education topic (Broker admin)"""
+    result = await db.education_topics.delete_one({"id": topic_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Topic not found")
+    
+    return {"message": f"Topic {topic_id} deleted"}
 
 # Contacts
 @api_router.post("/contacts", response_model=Contact)
