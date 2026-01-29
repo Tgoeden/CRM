@@ -10,9 +10,12 @@ import {
   AlertCircle,
   Loader2,
   RefreshCw,
-  Filter
+  LogOut,
+  UserPlus,
+  Settings
 } from "lucide-react";
 import axios from "axios";
+import { toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -29,27 +32,58 @@ const CRMDashboard = () => {
   const [contacts, setContacts] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all"); // "all", "RESEARCHING", "SEARCHING", "READY"
+  const [filter, setFilter] = useState("all");
+  const [broker, setBroker] = useState(null);
 
   useEffect(() => {
-    fetchData();
+    checkAuth();
   }, []);
+
+  const checkAuth = async () => {
+    const token = localStorage.getItem("vestBrokerToken");
+    const brokerInfo = localStorage.getItem("vestBrokerInfo");
+    
+    if (!token) {
+      navigate("/broker-login");
+      return;
+    }
+
+    // Verify token is still valid
+    try {
+      const response = await axios.get(`${API}/auth/verify`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setBroker(response.data);
+      fetchData();
+    } catch (error) {
+      // Token invalid, redirect to login
+      localStorage.removeItem("vestBrokerToken");
+      localStorage.removeItem("vestBrokerInfo");
+      navigate("/broker-login");
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch all contacts
-      const contactsRes = await axios.get(`${API}/contacts`);
+      const [contactsRes, tasksRes] = await Promise.all([
+        axios.get(`${API}/contacts`),
+        axios.get(`${API}/tasks?status=pending`)
+      ]);
       setContacts(contactsRes.data || []);
-
-      // Fetch pending tasks
-      const tasksRes = await axios.get(`${API}/tasks?status=pending`);
       setTasks(tasksRes.data || []);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("vestBrokerToken");
+    localStorage.removeItem("vestBrokerInfo");
+    toast.success("Logged out successfully");
+    navigate("/broker-login");
   };
 
   const formatDate = (dateString) => {
@@ -63,7 +97,6 @@ const CRMDashboard = () => {
     ? contacts 
     : contacts.filter(c => c.status === filter);
 
-  // Count by status
   const statusCounts = {
     all: contacts.length,
     RESEARCHING: contacts.filter(c => c.status === "RESEARCHING").length,
@@ -71,7 +104,7 @@ const CRMDashboard = () => {
     READY: contacts.filter(c => c.status === "READY").length,
   };
 
-  if (loading) {
+  if (loading && !broker) {
     return (
       <div className="min-h-screen bg-vest-black flex items-center justify-center">
         <Loader2 size={40} className="text-vest-orange animate-spin" />
@@ -91,15 +124,42 @@ const CRMDashboard = () => {
           <header className="flex items-center justify-between mb-6">
             <div>
               <h1 className="font-heading text-2xl font-bold text-white">CRM Dashboard</h1>
-              <p className="text-vest-gray text-sm">The VEST - Client Management</p>
+              <p className="text-vest-gray text-sm">
+                Welcome, {broker?.name || "Broker"}
+                {broker?.role === "MASTER_OWNER" && (
+                  <span className="ml-2 px-2 py-0.5 bg-vest-orange/20 text-vest-orange text-xs rounded">
+                    Master
+                  </span>
+                )}
+              </p>
             </div>
-            <button
-              onClick={fetchData}
-              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
-              data-testid="refresh-btn"
-            >
-              <RefreshCw size={18} className="text-vest-gray" />
-            </button>
+            <div className="flex items-center gap-2">
+              {broker?.role === "MASTER_OWNER" && (
+                <button
+                  onClick={() => navigate("/crm/manage-brokers")}
+                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                  title="Manage Brokers"
+                  data-testid="manage-brokers-btn"
+                >
+                  <UserPlus size={18} className="text-vest-orange" />
+                </button>
+              )}
+              <button
+                onClick={fetchData}
+                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                data-testid="refresh-btn"
+              >
+                <RefreshCw size={18} className="text-vest-gray" />
+              </button>
+              <button
+                onClick={handleLogout}
+                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                title="Logout"
+                data-testid="logout-btn"
+              >
+                <LogOut size={18} className="text-vest-gray" />
+              </button>
+            </div>
           </header>
 
           {/* Stats Cards */}
@@ -211,7 +271,7 @@ const CRMDashboard = () => {
             )}
           </div>
 
-          {/* Back to Home */}
+          {/* Back to Deal Card */}
           <button
             onClick={() => navigate("/")}
             className="w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 bg-white/5 border border-white/10 hover:bg-white/10 transition-all"
