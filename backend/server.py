@@ -1,14 +1,15 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, EmailStr, ConfigDict
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+from enum import Enum
 
 
 ROOT_DIR = Path(__file__).parent
@@ -26,45 +27,343 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+# ============== ENUMS ==============
+
+class ClientStatus(str, Enum):
+    RESEARCHING = "RESEARCHING"
+    SEARCHING = "SEARCHING"
+    READY = "READY"
+
+class PauseType(str, Enum):
+    NONE = "NONE"
+    FULL_STOP = "FULL_STOP"
+    LIGHT_TOUCH = "LIGHT_TOUCH"
+    TEMPORARY_HOLD = "TEMPORARY_HOLD"
+
+
+# ============== MODELS ==============
+
+class ContactCreate(BaseModel):
+    name: str
+    phone: str
+    email: EmailStr
+    entry_path: str  # "start-my-search" or "ready-for-numbers"
+
+class ContactUpdate(BaseModel):
+    status: Optional[ClientStatus] = None
+    pause_type: Optional[PauseType] = None
+    pause_eta: Optional[str] = None  # ISO date string for TEMPORARY_HOLD
+
+class Contact(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    name: str
+    phone: str
+    email: str
+    status: ClientStatus = ClientStatus.RESEARCHING
+    crm_tag: str = "early-stage"
+    entry_path: str
+    pause_type: PauseType = PauseType.NONE
+    pause_eta: Optional[str] = None
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ActivityLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    contact_id: str
+    action: str
+    details: Optional[str] = None
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class EducationTopic(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str
+    title: str
+    subtitle: str
+    content: str
+    order: int
+    icon: str
 
-# Add your routes to the router instead of directly to app
+
+# ============== EDUCATION CONTENT ==============
+
+EDUCATION_TOPICS = [
+    {
+        "id": "what-is-broker",
+        "title": "What is a Car Broker?",
+        "subtitle": "Your personal car buying expert",
+        "content": "A car broker is your personal representative in the car buying process. Unlike salespeople who work for dealerships, I work for YOU. My job is to find exactly what you want at the best possible price, handle all negotiations, and make the process stress-free.",
+        "order": 1,
+        "icon": "user-check"
+    },
+    {
+        "id": "broker-vs-dealer",
+        "title": "Broker vs. Dealership",
+        "subtitle": "Why skip the runaround",
+        "content": "At a dealership, you're one of hundreds of customers and the salesperson's goal is to maximize dealer profit. With a broker, you get personalized attention, access to multiple dealers competing for your business, and someone negotiating in YOUR best interest—not theirs.",
+        "order": 2,
+        "icon": "scale"
+    },
+    {
+        "id": "save-time-money",
+        "title": "Save Time, Money & Stress",
+        "subtitle": "The broker advantage",
+        "content": "Stop spending weekends visiting dealership after dealership. I do the legwork—searching inventory, negotiating prices, and handling paperwork. Most clients save $2,000-$5,000 and dozens of hours. You tell me what you want, and I deliver it.",
+        "order": 3,
+        "icon": "clock"
+    },
+    {
+        "id": "hidden-costs",
+        "title": "Hidden Dealership Costs",
+        "subtitle": "What they don't tell you",
+        "content": "Dealer doc fees, add-ons you didn't ask for, inflated interest rates, unnecessary warranties—dealerships have dozens of ways to increase their profit at your expense. I know every trick and make sure you only pay for what you actually need.",
+        "order": 4,
+        "icon": "alert-triangle"
+    },
+    {
+        "id": "financing-truth",
+        "title": "How Financing Really Works",
+        "subtitle": "Dealer markup vs. real rates",
+        "content": "Dealerships often mark up your interest rate by 1-2% and pocket the difference. That can cost you thousands over the life of a loan. I help you understand your true credit position and find financing that actually works for you—not against you.",
+        "order": 5,
+        "icon": "percent"
+    },
+    {
+        "id": "what-to-expect",
+        "title": "Working with The VEST",
+        "subtitle": "Your journey, your pace",
+        "content": "Here's how it works: Tell me what you're looking for. I search, negotiate, and present options. You decide—no pressure, ever. When you're ready, I handle everything from purchase to delivery. You stay in control the entire time.",
+        "order": 6,
+        "icon": "road"
+    },
+    {
+        "id": "success-stories",
+        "title": "Real Client Wins",
+        "subtitle": "See what's possible",
+        "content": "Last month, I saved a client $4,200 on a new truck and found them 0.9% financing when the dealer offered 4.9%. Another client wanted a specific color combo—I found it three states away and had it delivered to their door. This is what I do.",
+        "order": 7,
+        "icon": "trophy"
+    },
+    {
+        "id": "faq",
+        "title": "Common Questions",
+        "subtitle": "Everything you want to know",
+        "content": "How do I get paid? Through the dealer, not you. Is there any obligation? None—you move forward only when ready. Can you find any car? New, used, or specialty—if it exists, I can find it. What if I change my mind? No problem. This is YOUR deal.",
+        "order": 8,
+        "icon": "help-circle"
+    }
+]
+
+
+# ============== HELPER FUNCTIONS ==============
+
+def get_crm_tag(status: ClientStatus) -> str:
+    tags = {
+        ClientStatus.RESEARCHING: "early-stage",
+        ClientStatus.SEARCHING: "active-buyer",
+        ClientStatus.READY: "hot-lead"
+    }
+    return tags.get(status, "early-stage")
+
+def get_status_from_entry_path(entry_path: str) -> ClientStatus:
+    paths = {
+        "just-researching": ClientStatus.RESEARCHING,
+        "start-my-search": ClientStatus.SEARCHING,
+        "ready-for-numbers": ClientStatus.READY
+    }
+    return paths.get(entry_path, ClientStatus.RESEARCHING)
+
+async def log_activity(contact_id: str, action: str, details: str = None):
+    activity = ActivityLog(
+        contact_id=contact_id,
+        action=action,
+        details=details
+    )
+    doc = activity.model_dump()
+    doc['timestamp'] = doc['timestamp'].isoformat()
+    await db.activity_logs.insert_one(doc)
+
+
+# ============== API ROUTES ==============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "The VEST API - Built by InVested Partners"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+# Education Topics
+@api_router.get("/education", response_model=List[EducationTopic])
+async def get_education_topics():
+    """Get all education topics for Just Researching flow"""
+    return EDUCATION_TOPICS
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/education/{topic_id}", response_model=EducationTopic)
+async def get_education_topic(topic_id: str):
+    """Get a specific education topic"""
+    for topic in EDUCATION_TOPICS:
+        if topic["id"] == topic_id:
+            return topic
+    raise HTTPException(status_code=404, detail="Topic not found")
+
+# Contacts
+@api_router.post("/contacts", response_model=Contact)
+async def create_contact(input: ContactCreate):
+    """Create a new contact when client enters Start My Search or Ready for Numbers"""
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Check if contact with same email already exists
+    existing = await db.contacts.find_one({"email": input.email}, {"_id": 0})
+    if existing:
+        # Update existing contact's status if they're progressing forward
+        new_status = get_status_from_entry_path(input.entry_path)
+        current_status = ClientStatus(existing.get("status", "RESEARCHING"))
+        
+        # Only allow forward progression
+        status_order = [ClientStatus.RESEARCHING, ClientStatus.SEARCHING, ClientStatus.READY]
+        if status_order.index(new_status) > status_order.index(current_status):
+            await db.contacts.update_one(
+                {"email": input.email},
+                {
+                    "$set": {
+                        "status": new_status.value,
+                        "crm_tag": get_crm_tag(new_status),
+                        "updated_at": datetime.now(timezone.utc).isoformat()
+                    }
+                }
+            )
+            await log_activity(existing["id"], "STATUS_ADVANCED", f"Advanced to {new_status.value}")
+        
+        # Return existing contact
+        updated = await db.contacts.find_one({"email": input.email}, {"_id": 0})
+        if isinstance(updated.get('created_at'), str):
+            updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+        if isinstance(updated.get('updated_at'), str):
+            updated['updated_at'] = datetime.fromisoformat(updated['updated_at'])
+        return Contact(**updated)
     
-    return status_checks
+    # Create new contact
+    status = get_status_from_entry_path(input.entry_path)
+    contact = Contact(
+        name=input.name,
+        phone=input.phone,
+        email=input.email,
+        status=status,
+        crm_tag=get_crm_tag(status),
+        entry_path=input.entry_path
+    )
+    
+    doc = contact.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    await db.contacts.insert_one(doc)
+    await log_activity(contact.id, "CONTACT_CREATED", f"Entry path: {input.entry_path}")
+    
+    return contact
+
+@api_router.get("/contacts/{contact_id}", response_model=Contact)
+async def get_contact(contact_id: str):
+    """Get a specific contact"""
+    contact = await db.contacts.find_one({"id": contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    if isinstance(contact.get('created_at'), str):
+        contact['created_at'] = datetime.fromisoformat(contact['created_at'])
+    if isinstance(contact.get('updated_at'), str):
+        contact['updated_at'] = datetime.fromisoformat(contact['updated_at'])
+    
+    return Contact(**contact)
+
+@api_router.patch("/contacts/{contact_id}", response_model=Contact)
+async def update_contact(contact_id: str, input: ContactUpdate):
+    """Update contact status or pause settings"""
+    contact = await db.contacts.find_one({"id": contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    
+    # Handle status update (only forward progression allowed)
+    if input.status:
+        current_status = ClientStatus(contact.get("status", "RESEARCHING"))
+        status_order = [ClientStatus.RESEARCHING, ClientStatus.SEARCHING, ClientStatus.READY]
+        
+        if status_order.index(input.status) >= status_order.index(current_status):
+            update_data["status"] = input.status.value
+            update_data["crm_tag"] = get_crm_tag(input.status)
+            await log_activity(contact_id, "STATUS_CHANGED", f"Changed to {input.status.value}")
+    
+    # Handle pause settings
+    if input.pause_type is not None:
+        update_data["pause_type"] = input.pause_type.value
+        if input.pause_type == PauseType.NONE:
+            update_data["is_active"] = True
+            update_data["pause_eta"] = None
+            await log_activity(contact_id, "RESUMED", "Client resumed journey")
+        else:
+            update_data["is_active"] = False
+            await log_activity(contact_id, "PAUSED", f"Pause type: {input.pause_type.value}")
+    
+    if input.pause_eta:
+        update_data["pause_eta"] = input.pause_eta
+    
+    await db.contacts.update_one({"id": contact_id}, {"$set": update_data})
+    
+    updated = await db.contacts.find_one({"id": contact_id}, {"_id": 0})
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    if isinstance(updated.get('updated_at'), str):
+        updated['updated_at'] = datetime.fromisoformat(updated['updated_at'])
+    
+    return Contact(**updated)
+
+@api_router.post("/contacts/{contact_id}/advance")
+async def advance_contact_status(contact_id: str):
+    """Advance contact to next status level"""
+    contact = await db.contacts.find_one({"id": contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    current_status = ClientStatus(contact.get("status", "RESEARCHING"))
+    status_order = [ClientStatus.RESEARCHING, ClientStatus.SEARCHING, ClientStatus.READY]
+    current_index = status_order.index(current_status)
+    
+    if current_index >= len(status_order) - 1:
+        return {"message": "Already at maximum client-controllable status", "status": current_status.value}
+    
+    new_status = status_order[current_index + 1]
+    
+    await db.contacts.update_one(
+        {"id": contact_id},
+        {
+            "$set": {
+                "status": new_status.value,
+                "crm_tag": get_crm_tag(new_status),
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    await log_activity(contact_id, "STATUS_ADVANCED", f"Advanced from {current_status.value} to {new_status.value}")
+    
+    return {"message": f"Advanced to {new_status.value}", "status": new_status.value}
+
+# Activity Logs
+@api_router.get("/contacts/{contact_id}/activity", response_model=List[ActivityLog])
+async def get_contact_activity(contact_id: str):
+    """Get activity log for a contact"""
+    activities = await db.activity_logs.find({"contact_id": contact_id}, {"_id": 0}).sort("timestamp", -1).to_list(100)
+    
+    for activity in activities:
+        if isinstance(activity.get('timestamp'), str):
+            activity['timestamp'] = datetime.fromisoformat(activity['timestamp'])
+    
+    return activities
+
 
 # Include the router in the main app
 app.include_router(api_router)
