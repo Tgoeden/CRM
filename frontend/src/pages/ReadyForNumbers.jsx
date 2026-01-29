@@ -554,6 +554,134 @@ const ReadyForNumbers = () => {
           </div>
         </div>
 
+        {/* Trade-In Details - Conditional */}
+        {checklistData.has_trade_in && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="space-y-3 p-4 rounded-xl border border-vest-orange/30 bg-vest-orange/5"
+          >
+            <p className="text-vest-orange text-xs font-mono uppercase tracking-wider flex items-center gap-2">
+              <Car size={14} /> Trade-In Details
+            </p>
+            <p className="text-vest-gray text-xs mb-2">
+              Optional, but providing details helps us give you accurate numbers.
+            </p>
+            
+            {/* Year, Make, Model, Trim */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Year</label>
+                <input
+                  type="text"
+                  value={checklistData.trade_in_year}
+                  onChange={(e) => setChecklistData({ ...checklistData, trade_in_year: e.target.value })}
+                  placeholder="2020"
+                  maxLength={4}
+                  className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                  data-testid="trade-year-input"
+                />
+              </div>
+              <div>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Make</label>
+                <input
+                  type="text"
+                  value={checklistData.trade_in_make}
+                  onChange={(e) => setChecklistData({ ...checklistData, trade_in_make: e.target.value })}
+                  placeholder="Toyota"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                  data-testid="trade-make-input"
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Model</label>
+                <input
+                  type="text"
+                  value={checklistData.trade_in_model}
+                  onChange={(e) => setChecklistData({ ...checklistData, trade_in_model: e.target.value })}
+                  placeholder="Camry"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                  data-testid="trade-model-input"
+                />
+              </div>
+              <div>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Trim Level</label>
+                <input
+                  type="text"
+                  value={checklistData.trade_in_trim}
+                  onChange={(e) => setChecklistData({ ...checklistData, trade_in_trim: e.target.value })}
+                  placeholder="SE, XLE, etc."
+                  className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                  data-testid="trade-trim-input"
+                />
+              </div>
+            </div>
+
+            {/* Condition */}
+            <div>
+              <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Condition</label>
+              <select
+                value={checklistData.trade_in_condition}
+                onChange={(e) => setChecklistData({ ...checklistData, trade_in_condition: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                data-testid="trade-condition-select"
+              >
+                <option value="">Select condition...</option>
+                <option value="excellent">Excellent</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+                <option value="poor">Poor</option>
+              </select>
+            </div>
+
+            {/* Needs anything */}
+            <div>
+              <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Needs Any Repairs?</label>
+              <input
+                type="text"
+                value={checklistData.trade_in_needs}
+                onChange={(e) => setChecklistData({ ...checklistData, trade_in_needs: e.target.value })}
+                placeholder="e.g., new tires, dent on door, etc."
+                className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                data-testid="trade-needs-input"
+              />
+            </div>
+
+            {/* Payoff & Lender */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Est. Payoff</label>
+                <div className="flex items-center gap-1 px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10">
+                  <span className="text-vest-orange text-sm">$</span>
+                  <input
+                    type="number"
+                    value={checklistData.trade_in_payoff}
+                    onChange={(e) => setChecklistData({ ...checklistData, trade_in_payoff: e.target.value })}
+                    placeholder="0"
+                    className="flex-1 bg-transparent text-white text-sm outline-none"
+                    data-testid="trade-payoff-input"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Lender</label>
+                <input
+                  type="text"
+                  value={checklistData.trade_in_lender}
+                  onChange={(e) => setChecklistData({ ...checklistData, trade_in_lender: e.target.value })}
+                  placeholder="Bank, Credit Union..."
+                  className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
+                  data-testid="trade-lender-input"
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+
         {/* Optional: Specific Vehicle */}
         <div>
           <p className="text-vest-gray text-xs mb-2">Specific vehicle in mind? (Optional)</p>
