@@ -1,26 +1,27 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  User, 
-  Phone, 
-  Mail, 
+import {
+  ArrowLeft,
+  ArrowRight,
+  User,
+  Phone,
+  Mail,
   MapPin,
   Car,
   DollarSign,
   Calendar,
-  Loader2, 
+  Loader2,
   CheckCircle,
   AlertCircle,
-  Info
+  Info,
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const BACKEND_URL =
+  (process.env.REACT_APP_BACKEND_URL || process.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const API = BACKEND_URL ? `${BACKEND_URL}/api` : "/api";
 
 const VEHICLE_TYPES = [
   { id: "car", label: "Car" },
@@ -54,12 +55,12 @@ const ReadyForNumbers = () => {
   const [loading, setLoading] = useState(false);
   const [contactId, setContactId] = useState(null);
   const [contactName, setContactName] = useState("");
-  
+
   // Contact form data
   const [contactData, setContactData] = useState({
     name: "",
     phone: "",
-    email: ""
+    email: "",
   });
 
   // A2 Checklist form data
@@ -90,14 +91,15 @@ const ReadyForNumbers = () => {
     credit_score_range: "",
     special_requests: "",
     referral_source: "",
-    comments: ""
+    comments: "",
   });
 
   // Check for existing contact on mount
   useEffect(() => {
-    const storedContactId = localStorage.getItem("vestContactId");
-    const storedContactName = localStorage.getItem("vestContactName");
-    
+    // STANDARDIZE on snake_case keys used throughout step5_broker_communication
+    const storedContactId = localStorage.getItem("vest_contact_id");
+    const storedContactName = localStorage.getItem("vest_contact_name");
+
     if (storedContactId) {
       setContactId(storedContactId);
       setContactName(storedContactName || "");
@@ -109,7 +111,7 @@ const ReadyForNumbers = () => {
 
   const handleContactSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!contactData.name || !contactData.phone || !contactData.email) {
       toast.error("Please fill in all fields");
       return;
@@ -119,13 +121,16 @@ const ReadyForNumbers = () => {
     try {
       const response = await axios.post(`${API}/contacts`, {
         ...contactData,
-        entry_path: "ready-for-numbers"
+        entry_path: "ready-for-numbers",
       });
-      
+
       setContactId(response.data.id);
       setContactName(response.data.name);
-      localStorage.setItem("vestContactId", response.data.id);
-      localStorage.setItem("vestContactName", response.data.name);
+
+      // STANDARDIZE on snake_case keys used throughout step5_broker_communication
+      localStorage.setItem("vest_contact_id", response.data.id);
+      localStorage.setItem("vest_contact_name", response.data.name);
+
       setStep("checklist");
       toast.success("Great! Now let's get your details.");
     } catch (error) {
@@ -138,16 +143,21 @@ const ReadyForNumbers = () => {
 
   const handleChecklistSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validate required fields
     const required = [
-      "street_address", "city", "state", "zip_code", 
-      "vehicle_condition", "budget_range", "timeline"
+      "street_address",
+      "city",
+      "state",
+      "zip_code",
+      "vehicle_condition",
+      "budget_range",
+      "timeline",
     ];
-    
+
     for (const field of required) {
       if (!checklistData[field]) {
-        toast.error(`Please fill in all required fields`);
+        toast.error("Please fill in all required fields");
         return;
       }
     }
@@ -171,10 +181,12 @@ const ReadyForNumbers = () => {
     try {
       await axios.post(`${API}/checklist`, {
         contact_id: contactId,
-        ...checklistData
+        ...checklistData,
       });
-      
-      localStorage.setItem("vestContactStatus", "READY");
+
+      // STANDARDIZE on snake_case keys used throughout step5_broker_communication
+      localStorage.setItem("vest_contact_status", "READY");
+
       setStep("success");
       toast.success("You're at the front of the line!");
     } catch (error) {
@@ -186,11 +198,11 @@ const ReadyForNumbers = () => {
   };
 
   const toggleVehicleType = (typeId) => {
-    setChecklistData(prev => ({
+    setChecklistData((prev) => ({
       ...prev,
       vehicle_types: prev.vehicle_types.includes(typeId)
-        ? prev.vehicle_types.filter(t => t !== typeId)
-        : [...prev.vehicle_types, typeId]
+        ? prev.vehicle_types.filter((t) => t !== typeId)
+        : [...prev.vehicle_types, typeId],
     }));
   };
 
@@ -200,9 +212,9 @@ const ReadyForNumbers = () => {
       <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
         {label}
       </label>
-      <div 
+      <div
         className="flex items-center gap-3 rounded-xl px-4 py-3"
-        style={{ 
+        style={{
           background: "linear-gradient(180deg, #0a0a0a 0%, #151515 100%)",
           border: "1px solid rgba(100,100,100,0.2)",
           boxShadow: "inset 0 2px 4px rgba(0,0,0,0.4)",
@@ -223,14 +235,16 @@ const ReadyForNumbers = () => {
       type="button"
       onClick={onChange}
       className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${
-        checked 
-          ? "bg-vest-orange/20 border-vest-orange" 
+        checked
+          ? "bg-vest-orange/20 border-vest-orange"
           : "bg-white/5 border-white/10"
       } border`}
     >
-      <div className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
-        checked ? "bg-vest-orange border-vest-orange" : "border-white/30"
-      }`}>
+      <div
+        className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
+          checked ? "bg-vest-orange border-vest-orange" : "border-white/30"
+        }`}
+      >
         {checked && <CheckCircle size={12} className="text-white" />}
       </div>
       <span className={`text-sm ${checked ? "text-vest-orange" : "text-white/70"}`}>
@@ -245,9 +259,7 @@ const ReadyForNumbers = () => {
       type="button"
       onClick={onSelect}
       className={`flex-1 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${
-        selected 
-          ? "bg-vest-orange text-white" 
-          : "bg-white/5 text-white/60 border border-white/10"
+        selected ? "bg-vest-orange text-white" : "bg-white/5 text-white/60 border border-white/10"
       }`}
       style={selected ? { boxShadow: "0 4px 0 #8a3500" } : {}}
     >
@@ -257,9 +269,9 @@ const ReadyForNumbers = () => {
 
   const renderContactForm = () => (
     <>
-      <div 
+      <div
         className="rounded-2xl p-5 mb-6"
-        style={{ 
+        style={{
           background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
           border: "1px solid rgba(255,107,0,0.3)",
           boxShadow: "0 6px 0 #000, 0 0 20px rgba(255,107,0,0.15)",
@@ -269,7 +281,8 @@ const ReadyForNumbers = () => {
           You're Ready for Real Numbers
         </h2>
         <p className="text-white/70 text-sm font-body">
-          Let's start with your contact info, then we'll gather a few details to get you the best numbers possible.
+          Let's start with your contact info, then we'll gather a few details to get you the best numbers
+          possible.
         </p>
       </div>
 
@@ -310,7 +323,7 @@ const ReadyForNumbers = () => {
           type="submit"
           disabled={loading}
           className="w-full flex items-center justify-center gap-2 rounded-2xl px-5 py-4 mt-6 transition-all duration-100 active:translate-y-1 disabled:opacity-60"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #cc5200 100%)",
             boxShadow: "0 6px 0 #8a3500, 0 8px 20px rgba(255,107,0,0.4)",
           }}
@@ -331,9 +344,9 @@ const ReadyForNumbers = () => {
 
   const renderChecklist = () => (
     <form onSubmit={handleChecklistSubmit} className="flex-1 flex flex-col">
-      <div 
+      <div
         className="rounded-2xl p-4 mb-5"
-        style={{ 
+        style={{
           background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
           border: "1px solid rgba(255,107,0,0.3)",
         }}
@@ -364,7 +377,9 @@ const ReadyForNumbers = () => {
             />
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-1">
-                <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">City</label>
+                <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
+                  City
+                </label>
                 <input
                   type="text"
                   value={checklistData.city}
@@ -375,7 +390,9 @@ const ReadyForNumbers = () => {
                 />
               </div>
               <div>
-                <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">State</label>
+                <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
+                  State
+                </label>
                 <input
                   type="text"
                   value={checklistData.state}
@@ -387,7 +404,9 @@ const ReadyForNumbers = () => {
                 />
               </div>
               <div>
-                <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">ZIP</label>
+                <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
+                  ZIP
+                </label>
                 <input
                   type="text"
                   value={checklistData.zip_code}
@@ -409,18 +428,18 @@ const ReadyForNumbers = () => {
           </p>
           <p className="text-vest-gray text-xs mb-2">New or Used?</p>
           <div className="flex gap-2">
-            <RadioOption 
-              label="New" 
+            <RadioOption
+              label="New"
               selected={checklistData.vehicle_condition === "NEW"}
               onSelect={() => setChecklistData({ ...checklistData, vehicle_condition: "NEW" })}
             />
-            <RadioOption 
-              label="Used" 
+            <RadioOption
+              label="Used"
               selected={checklistData.vehicle_condition === "USED"}
               onSelect={() => setChecklistData({ ...checklistData, vehicle_condition: "USED" })}
             />
-            <RadioOption 
-              label="Either" 
+            <RadioOption
+              label="Either"
               selected={checklistData.vehicle_condition === "EITHER"}
               onSelect={() => setChecklistData({ ...checklistData, vehicle_condition: "EITHER" })}
             />
@@ -431,7 +450,7 @@ const ReadyForNumbers = () => {
         <div>
           <p className="text-vest-gray text-xs mb-2">What type of vehicle? (Select all that apply)</p>
           <div className="flex flex-wrap gap-2">
-            {VEHICLE_TYPES.map(type => (
+            {VEHICLE_TYPES.map((type) => (
               <Checkbox
                 key={type.id}
                 checked={checklistData.vehicle_types.includes(type.id)}
@@ -447,10 +466,10 @@ const ReadyForNumbers = () => {
           <p className="text-vest-orange text-xs font-mono uppercase tracking-wider mb-3 flex items-center gap-2">
             <DollarSign size={14} /> Budget & Payment
           </p>
-          
+
           <p className="text-vest-gray text-xs mb-2">Budget Range</p>
           <div className="flex flex-wrap gap-2 mb-4">
-            {BUDGET_RANGES.map(range => (
+            {BUDGET_RANGES.map((range) => (
               <button
                 key={range.id}
                 type="button"
@@ -470,7 +489,8 @@ const ReadyForNumbers = () => {
           <div className="flex items-start gap-2 p-3 rounded-lg bg-vest-orange/10 border border-vest-orange/30 mb-3">
             <Info size={16} className="text-vest-orange flex-shrink-0 mt-0.5" />
             <p className="text-vest-orange text-xs">
-              Please enter your expected monthly payment and money down. Enter 0 if you're unsure or flexible.
+              Please enter your expected monthly payment and money down. Enter 0 if you're unsure or
+              flexible.
             </p>
           </div>
 
@@ -484,7 +504,9 @@ const ReadyForNumbers = () => {
                 <input
                   type="number"
                   value={checklistData.payment_expectation}
-                  onChange={(e) => setChecklistData({ ...checklistData, payment_expectation: e.target.value })}
+                  onChange={(e) =>
+                    setChecklistData({ ...checklistData, payment_expectation: e.target.value })
+                  }
                   placeholder="0"
                   min="0"
                   className="flex-1 bg-transparent text-white text-sm outline-none"
@@ -520,7 +542,7 @@ const ReadyForNumbers = () => {
           </p>
           <p className="text-vest-gray text-xs mb-2">When are you looking to buy?</p>
           <div className="flex flex-wrap gap-2">
-            {TIMELINE_OPTIONS.map(option => (
+            {TIMELINE_OPTIONS.map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -541,13 +563,13 @@ const ReadyForNumbers = () => {
         <div>
           <p className="text-vest-gray text-xs mb-2">Do you have a vehicle to trade in?</p>
           <div className="flex gap-2">
-            <RadioOption 
-              label="Yes" 
+            <RadioOption
+              label="Yes"
               selected={checklistData.has_trade_in === true}
               onSelect={() => setChecklistData({ ...checklistData, has_trade_in: true })}
             />
-            <RadioOption 
-              label="No" 
+            <RadioOption
+              label="No"
               selected={checklistData.has_trade_in === false}
               onSelect={() => setChecklistData({ ...checklistData, has_trade_in: false })}
             />
@@ -568,11 +590,13 @@ const ReadyForNumbers = () => {
             <p className="text-vest-gray text-xs mb-2">
               Optional, but providing details helps us give you accurate numbers.
             </p>
-            
-            {/* Year, Make, Model, Trim */}
+
+            {/* Year, Make */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Year</label>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                  Year
+                </label>
                 <input
                   type="text"
                   value={checklistData.trade_in_year}
@@ -584,7 +608,9 @@ const ReadyForNumbers = () => {
                 />
               </div>
               <div>
-                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Make</label>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                  Make
+                </label>
                 <input
                   type="text"
                   value={checklistData.trade_in_make}
@@ -595,10 +621,13 @@ const ReadyForNumbers = () => {
                 />
               </div>
             </div>
-            
+
+            {/* Model, Trim */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Model</label>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                  Model
+                </label>
                 <input
                   type="text"
                   value={checklistData.trade_in_model}
@@ -609,7 +638,9 @@ const ReadyForNumbers = () => {
                 />
               </div>
               <div>
-                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Trim Level</label>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                  Trim Level
+                </label>
                 <input
                   type="text"
                   value={checklistData.trade_in_trim}
@@ -623,7 +654,9 @@ const ReadyForNumbers = () => {
 
             {/* Condition */}
             <div>
-              <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Condition</label>
+              <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                Condition
+              </label>
               <select
                 value={checklistData.trade_in_condition}
                 onChange={(e) => setChecklistData({ ...checklistData, trade_in_condition: e.target.value })}
@@ -640,7 +673,9 @@ const ReadyForNumbers = () => {
 
             {/* Needs anything */}
             <div>
-              <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Needs Any Repairs?</label>
+              <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                Needs Any Repairs?
+              </label>
               <input
                 type="text"
                 value={checklistData.trade_in_needs}
@@ -654,13 +689,17 @@ const ReadyForNumbers = () => {
             {/* Payoff & Lender */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Est. Payoff</label>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                  Est. Payoff
+                </label>
                 <div className="flex items-center gap-1 px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10">
                   <span className="text-vest-orange text-sm">$</span>
                   <input
                     type="number"
                     value={checklistData.trade_in_payoff}
-                    onChange={(e) => setChecklistData({ ...checklistData, trade_in_payoff: e.target.value })}
+                    onChange={(e) =>
+                      setChecklistData({ ...checklistData, trade_in_payoff: e.target.value })
+                    }
                     placeholder="0"
                     className="flex-1 bg-transparent text-white text-sm outline-none"
                     data-testid="trade-payoff-input"
@@ -668,11 +707,15 @@ const ReadyForNumbers = () => {
                 </div>
               </div>
               <div>
-                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">Lender</label>
+                <label className="text-vest-gray text-[10px] font-mono uppercase mb-1 block">
+                  Lender
+                </label>
                 <input
                   type="text"
                   value={checklistData.trade_in_lender}
-                  onChange={(e) => setChecklistData({ ...checklistData, trade_in_lender: e.target.value })}
+                  onChange={(e) =>
+                    setChecklistData({ ...checklistData, trade_in_lender: e.target.value })
+                  }
                   placeholder="Bank, Credit Union..."
                   className="w-full px-3 py-2 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none"
                   data-testid="trade-lender-input"
@@ -700,7 +743,9 @@ const ReadyForNumbers = () => {
           <p className="text-vest-gray text-xs mb-2">Special requests or notes? (Optional)</p>
           <textarea
             value={checklistData.special_requests}
-            onChange={(e) => setChecklistData({ ...checklistData, special_requests: e.target.value })}
+            onChange={(e) =>
+              setChecklistData({ ...checklistData, special_requests: e.target.value })
+            }
             placeholder="Any specific features, colors, or requirements..."
             rows={3}
             className="w-full px-3 py-2.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-white text-sm outline-none resize-none"
@@ -732,7 +777,7 @@ const ReadyForNumbers = () => {
         type="submit"
         disabled={loading}
         className="w-full flex items-center justify-center gap-2 rounded-2xl px-5 py-4 mt-4 transition-all duration-100 active:translate-y-1 disabled:opacity-60"
-        style={{ 
+        style={{
           background: "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #cc5200 100%)",
           boxShadow: "0 6px 0 #8a3500, 0 8px 20px rgba(255,107,0,0.4)",
         }}
@@ -758,9 +803,9 @@ const ReadyForNumbers = () => {
         transition={{ duration: 0.5 }}
         className="text-center"
       >
-        <div 
+        <div
           className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #ff6b00 0%, #cc5200 100%)",
             boxShadow: "0 6px 0 #8a3500, 0 0 30px rgba(255,107,0,0.4)",
           }}
@@ -768,34 +813,31 @@ const ReadyForNumbers = () => {
           <CheckCircle size={40} className="text-white" />
         </div>
 
-        <h2 className="font-heading text-2xl font-bold text-white mb-2">
-          You're at the Front!
-        </h2>
+        <h2 className="font-heading text-2xl font-bold text-white mb-2">You're at the Front!</h2>
         <p className="text-vest-gray text-sm font-body mb-8 max-w-xs">
-          I've got everything I need. I'll be reaching out shortly with real numbers – 
-          pricing, financing, and everything you need to make a decision.
+          I've got everything I need. I'll be reaching out shortly with real numbers – pricing, financing,
+          and everything you need to make a decision.
         </p>
 
-        <div 
+        <div
           className="rounded-2xl p-5 mb-6 text-left"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
             border: "1px solid rgba(100,100,100,0.2)",
           }}
         >
-          <p className="text-vest-orange text-xs font-mono uppercase tracking-wider mb-3">What Happens Next</p>
+          <p className="text-vest-orange text-xs font-mono uppercase tracking-wider mb-3">
+            What Happens Next
+          </p>
           <ul className="space-y-2 text-white/80 text-sm">
             <li className="flex items-start gap-2">
-              <span className="text-vest-orange mt-0.5">1.</span>
-              I review your checklist details
+              <span className="text-vest-orange mt-0.5">1.</span>I review your checklist details
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-vest-orange mt-0.5">2.</span>
-              I research options that match your needs
+              <span className="text-vest-orange mt-0.5">2.</span>I research options that match your needs
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-vest-orange mt-0.5">3.</span>
-              You get real numbers – no games, no surprises
+              <span className="text-vest-orange mt-0.5">3.</span>You get real numbers – no games, no surprises
             </li>
           </ul>
         </div>
@@ -803,7 +845,7 @@ const ReadyForNumbers = () => {
         <button
           onClick={() => navigate("/")}
           className="w-full flex items-center justify-center gap-2 rounded-2xl px-5 py-3 transition-all duration-100 active:translate-y-1"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%)",
             boxShadow: "0 4px 0 #000, 0 6px 12px rgba(0,0,0,0.4)",
           }}
@@ -829,7 +871,7 @@ const ReadyForNumbers = () => {
             <button
               onClick={() => navigate("/")}
               className="p-2 rounded-xl transition-all duration-100 active:translate-y-0.5"
-              style={{ 
+              style={{
                 background: "linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%)",
                 boxShadow: "0 4px 0 #000, inset 0 1px 0 rgba(255,255,255,0.1)",
               }}

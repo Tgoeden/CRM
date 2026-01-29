@@ -1,27 +1,63 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Phone, MessageCircle, Users } from "lucide-react";
+import { toast } from "sonner";
+import axios from "axios";
+
+const BACKEND_URL =
+  (process.env.REACT_APP_BACKEND_URL || process.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const API = BACKEND_URL ? `${BACKEND_URL}/api` : "/api";
 
 const BROKER_PHONE = "970-405-8228";
 const BROKER_NAME = "Tim";
 
 // Approved backseat POV image - white leather, country road through windshield
-const backseatImage = "https://customer-assets.emergentagent.com/job_clientdealcard/artifacts/galhivow_ChatGPT%20Image%20Jan%206%2C%202026%2C%2002_52_05%20PM.png";
+const backseatImage =
+  "https://customer-assets.emergentagent.com/job_clientdealcard/artifacts/galhivow_ChatGPT%20Image%20Jan%206%2C%202026%2C%2002_52_05%20PM.png";
 
 const HomeScreen = () => {
   const navigate = useNavigate();
+  const [contactId, setContactId] = useState(null);
 
-  const handleCall = () => {
+  useEffect(() => {
+    // Check for stored contact ID in localStorage
+    const storedContactId = localStorage.getItem("vest_contact_id");
+    if (storedContactId) {
+      setContactId(storedContactId);
+    }
+  }, []);
+
+  const handleCall = async () => {
+    // Log the call attempt if we have a contact
+    if (contactId) {
+      try {
+        await axios.post(`${API}/calls`, { contact_id: contactId });
+      } catch (error) {
+        console.error("Error logging call:", error);
+        // Don't block the call if logging fails
+      }
+    }
+
+    // Initiate the call
     window.location.href = `tel:${BROKER_PHONE}`;
+  };
+
+  const handleMessage = () => {
+    if (contactId) {
+      navigate(`/message?contactId=${contactId}`);
+    } else {
+      // No contact yet - navigate to message page which will prompt to start search
+      navigate("/message");
+    }
   };
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-black">
-      
       {/* FULL BACKSEAT POV BACKGROUND */}
-      <div 
+      <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ 
+        style={{
           backgroundImage: `url(${backseatImage})`,
           backgroundSize: "cover",
           backgroundPosition: "center center",
@@ -29,7 +65,7 @@ const HomeScreen = () => {
       />
 
       {/* Very subtle vignette for depth */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.2) 100%)",
@@ -37,7 +73,7 @@ const HomeScreen = () => {
       />
 
       {/* Text directly on the radio/infotainment screen - positioned in black area */}
-      <div 
+      <div
         className="absolute pointer-events-none flex flex-col items-center justify-center"
         style={{
           top: "33%",
@@ -47,7 +83,10 @@ const HomeScreen = () => {
           height: "50px",
         }}
       >
-        <p className="font-heading text-sm font-bold text-green-400 mb-1 text-center leading-tight" style={{ textShadow: "0 0 10px rgba(74,222,128,0.7)" }}>
+        <p
+          className="font-heading text-sm font-bold text-green-400 mb-1 text-center leading-tight"
+          style={{ textShadow: "0 0 10px rgba(74,222,128,0.7)" }}
+        >
           You're in control of this deal.
         </p>
         <div className="flex flex-wrap justify-center gap-x-2 gap-y-0 text-[8px] text-green-400/90 font-mono">
@@ -62,7 +101,7 @@ const HomeScreen = () => {
       <div className="absolute right-0 top-[15%] bottom-[15%] w-0.5 bg-gradient-to-b from-transparent via-vest-orange/25 to-transparent" />
 
       {/* Content */}
-      <motion.div 
+      <motion.div
         className="relative z-10 w-full max-w-md mx-auto flex flex-col min-h-screen px-5 py-4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -70,7 +109,7 @@ const HomeScreen = () => {
       >
         {/* Header */}
         <header className="text-center mb-2">
-          <h1 
+          <h1
             className="font-heading text-2xl font-bold text-white tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
             data-testid="brand-title"
           >
@@ -88,7 +127,7 @@ const HomeScreen = () => {
         <button
           onClick={() => navigate("/just-researching")}
           className="w-full text-left rounded-2xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
             border: "1px solid rgba(100,100,100,0.3)",
             borderTop: "1px solid rgba(120,120,120,0.4)",
@@ -106,9 +145,7 @@ const HomeScreen = () => {
           <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             Just Researching
           </span>
-          <span className="text-white/60 text-xs font-body ml-2">
-            – no pressure
-          </span>
+          <span className="text-white/60 text-xs font-body ml-2">– no pressure</span>
         </button>
 
         {/* SPACER */}
@@ -118,7 +155,7 @@ const HomeScreen = () => {
         <button
           onClick={() => navigate("/start-my-search")}
           className="w-full text-left rounded-2xl px-5 py-4 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
             border: "1px solid rgba(100,100,100,0.3)",
             borderTop: "1px solid rgba(120,120,120,0.4)",
@@ -136,9 +173,7 @@ const HomeScreen = () => {
           <span className="font-heading text-base font-semibold text-vest-orange drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             Start My Search
           </span>
-          <span className="text-white/60 text-xs font-body ml-2">
-            – tell me what you want
-          </span>
+          <span className="text-white/60 text-xs font-body ml-2">– tell me what you want</span>
         </button>
 
         {/* SPACER */}
@@ -148,7 +183,7 @@ const HomeScreen = () => {
         <button
           onClick={() => navigate("/ready-for-numbers")}
           className="w-full text-left rounded-2xl px-5 py-4.5 mb-4 transition-all duration-100 active:translate-y-1.5 active:shadow-none"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #e55d00 70%, #cc5200 100%)",
             border: "1px solid rgba(255,200,150,0.3)",
             borderTop: "1px solid rgba(255,220,180,0.4)",
@@ -180,7 +215,7 @@ const HomeScreen = () => {
           <button
             onClick={handleCall}
             className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
-            style={{ 
+            style={{
               background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
               border: "1px solid rgba(100,100,100,0.3)",
               borderTop: "1px solid rgba(120,120,120,0.4)",
@@ -192,6 +227,7 @@ const HomeScreen = () => {
               `,
             }}
             data-testid="call-tim-btn"
+            type="button"
           >
             <Phone size={14} className="text-vest-orange" />
             <span className="font-heading text-xs font-semibold text-vest-orange">
@@ -200,9 +236,9 @@ const HomeScreen = () => {
           </button>
 
           <button
-            onClick={() => navigate("/message")}
+            onClick={handleMessage}
             className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
-            style={{ 
+            style={{
               background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
               border: "1px solid rgba(100,100,100,0.3)",
               borderTop: "1px solid rgba(120,120,120,0.4)",
@@ -214,6 +250,7 @@ const HomeScreen = () => {
               `,
             }}
             data-testid="message-tim-btn"
+            type="button"
           >
             <MessageCircle size={14} className="text-vest-orange" />
             <span className="font-heading text-xs font-semibold text-vest-orange">
@@ -222,9 +259,11 @@ const HomeScreen = () => {
           </button>
 
           <button
-            onClick={() => {/* Referral flow - Step 6 */}}
+            onClick={() => {
+              toast.info("Share/referral flow coming next");
+            }}
             className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-3 transition-all duration-100 active:translate-y-1 active:shadow-none"
-            style={{ 
+            style={{
               background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
               border: "1px solid rgba(100,100,100,0.3)",
               borderTop: "1px solid rgba(120,120,120,0.4)",
@@ -236,11 +275,10 @@ const HomeScreen = () => {
               `,
             }}
             data-testid="referral-btn"
+            type="button"
           >
             <Users size={14} className="text-vest-orange" />
-            <span className="font-heading text-xs font-semibold text-vest-orange">
-              Share
-            </span>
+            <span className="font-heading text-xs font-semibold text-vest-orange">Share</span>
           </button>
         </div>
 
@@ -249,9 +287,9 @@ const HomeScreen = () => {
 
         {/* Footer - Extra 3D style matching buttons */}
         <footer className="text-center" data-testid="footer">
-          <div 
+          <div
             className="inline-block px-5 py-3 rounded-2xl"
-            style={{ 
+            style={{
               background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%)",
               border: "1px solid rgba(255, 107, 0, 0.2)",
               borderTop: "1px solid rgba(255, 107, 0, 0.3)",

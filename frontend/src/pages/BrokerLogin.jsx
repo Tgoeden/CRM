@@ -1,22 +1,23 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { 
-  Lock, 
-  Mail, 
-  User, 
+import {
+  Lock,
+  Mail,
+  User,
   Phone,
-  Eye, 
-  EyeOff, 
+  Eye,
+  EyeOff,
   Loader2,
   Shield,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const BACKEND_URL =
+  (process.env.REACT_APP_BACKEND_URL || process.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const API = BACKEND_URL ? `${BACKEND_URL}/api` : "/api";
 
 const BrokerLogin = () => {
   const navigate = useNavigate();
@@ -28,11 +29,12 @@ const BrokerLogin = () => {
     email: "",
     phone: "",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
   });
 
   useEffect(() => {
     checkMasterExists();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const checkMasterExists = async () => {
@@ -41,14 +43,16 @@ const BrokerLogin = () => {
       setIsSetup(!response.data.master_exists);
     } catch (error) {
       console.error("Error checking master:", error);
+      // If the API is unreachable, still allow login UI to render
+      toast.error("Unable to reach server. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: any) => {
     e.preventDefault();
-    
+
     if (!formData.email || !formData.password) {
       toast.error("Please fill in all fields");
       return;
@@ -58,26 +62,26 @@ const BrokerLogin = () => {
     try {
       const response = await axios.post(`${API}/auth/login`, {
         email: formData.email,
-        password: formData.password
+        password: formData.password,
       });
-      
-      // Store token and broker info
-      localStorage.setItem("vestBrokerToken", response.data.access_token);
-      localStorage.setItem("vestBrokerInfo", JSON.stringify(response.data.broker));
-      
+
+      // Store token and broker info (Step5 keys)
+      localStorage.setItem("vest_broker_token", response.data.access_token);
+      localStorage.setItem("vest_broker_info", JSON.stringify(response.data.broker));
+
       toast.success(`Welcome back, ${response.data.broker.name}!`);
       navigate("/crm");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login error:", error);
-      toast.error(error.response?.data?.detail || "Invalid credentials");
+      toast.error(error?.response?.data?.detail || "Invalid credentials");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSetup = async (e) => {
+  const handleSetup = async (e: any) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.password) {
       toast.error("Please fill in all required fields");
       return;
@@ -99,24 +103,25 @@ const BrokerLogin = () => {
         name: formData.name,
         email: formData.email,
         phone: formData.phone || null,
-        password: formData.password
+        password: formData.password,
       });
-      
-      // Store token and broker info
-      localStorage.setItem("vestBrokerToken", response.data.access_token);
-      localStorage.setItem("vestBrokerInfo", JSON.stringify(response.data.broker));
-      
+
+      // Store token and broker info (Step5 keys)
+      localStorage.setItem("vest_broker_token", response.data.access_token);
+      localStorage.setItem("vest_broker_info", JSON.stringify(response.data.broker));
+
       toast.success("Master account created! Welcome to The VEST CRM.");
       navigate("/crm");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Setup error:", error);
-      toast.error(error.response?.data?.detail || "Setup failed");
+      toast.error(error?.response?.data?.detail || "Setup failed");
     } finally {
       setLoading(false);
     }
   };
 
-  if (loading && !formData.email) {
+  // Loading screen (initial check)
+  if (loading && !formData.email && !formData.password) {
     return (
       <div className="min-h-screen bg-vest-black flex items-center justify-center">
         <Loader2 size={40} className="text-vest-orange animate-spin" />
@@ -134,9 +139,9 @@ const BrokerLogin = () => {
         >
           {/* Header */}
           <div className="text-center mb-8">
-            <div 
+            <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-              style={{ 
+              style={{
                 background: "linear-gradient(180deg, #ff6b00 0%, #cc5200 100%)",
                 boxShadow: "0 6px 0 #8a3500, 0 0 30px rgba(255,107,0,0.3)",
               }}
@@ -147,8 +152,8 @@ const BrokerLogin = () => {
               {isSetup ? "Setup Master Account" : "Broker Login"}
             </h1>
             <p className="text-vest-gray text-sm mt-2">
-              {isSetup 
-                ? "Create your master owner account to get started" 
+              {isSetup
+                ? "Create your master owner account to get started"
                 : "Access The VEST CRM Dashboard"}
             </p>
           </div>
@@ -161,9 +166,9 @@ const BrokerLogin = () => {
                 <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
                   Your Name *
                 </label>
-                <div 
+                <div
                   className="flex items-center gap-3 rounded-xl px-4 py-3"
-                  style={{ 
+                  style={{
                     background: "linear-gradient(180deg, #0a0a0a 0%, #151515 100%)",
                     border: "1px solid rgba(100,100,100,0.2)",
                     boxShadow: "inset 0 2px 4px rgba(0,0,0,0.4)",
@@ -187,9 +192,9 @@ const BrokerLogin = () => {
               <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
                 Email Address *
               </label>
-              <div 
+              <div
                 className="flex items-center gap-3 rounded-xl px-4 py-3"
-                style={{ 
+                style={{
                   background: "linear-gradient(180deg, #0a0a0a 0%, #151515 100%)",
                   border: "1px solid rgba(100,100,100,0.2)",
                   boxShadow: "inset 0 2px 4px rgba(0,0,0,0.4)",
@@ -213,9 +218,10 @@ const BrokerLogin = () => {
                 <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
                   Phone Number
                 </label>
-                <div 
-                  className="flex items-center gap-3 rounded-xl px-4 py-3"
-                  style={{ 
+                <div
+                  className="flex items
+                  items-center gap-3 rounded-xl px-4 py-3"
+                  style={{
                     background: "linear-gradient(180deg, #0a0a0a 0%, #151515 100%)",
                     border: "1px solid rgba(100,100,100,0.2)",
                     boxShadow: "inset 0 2px 4px rgba(0,0,0,0.4)",
@@ -239,9 +245,9 @@ const BrokerLogin = () => {
               <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
                 Password *
               </label>
-              <div 
+              <div
                 className="flex items-center gap-3 rounded-xl px-4 py-3"
-                style={{ 
+                style={{
                   background: "linear-gradient(180deg, #0a0a0a 0%, #151515 100%)",
                   border: "1px solid rgba(100,100,100,0.2)",
                   boxShadow: "inset 0 2px 4px rgba(0,0,0,0.4)",
@@ -272,9 +278,9 @@ const BrokerLogin = () => {
                 <label className="text-vest-gray text-xs font-mono uppercase tracking-wider mb-2 block">
                   Confirm Password *
                 </label>
-                <div 
+                <div
                   className="flex items-center gap-3 rounded-xl px-4 py-3"
-                  style={{ 
+                  style={{
                     background: "linear-gradient(180deg, #0a0a0a 0%, #151515 100%)",
                     border: "1px solid rgba(100,100,100,0.2)",
                     boxShadow: "inset 0 2px 4px rgba(0,0,0,0.4)",
@@ -284,7 +290,9 @@ const BrokerLogin = () => {
                   <input
                     type={showPassword ? "text" : "password"}
                     value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, confirmPassword: e.target.value })
+                    }
                     placeholder="Confirm your password"
                     className="flex-1 bg-transparent text-white font-body text-sm placeholder:text-white/30 outline-none"
                     data-testid="confirm-password-input"
@@ -298,8 +306,9 @@ const BrokerLogin = () => {
               type="submit"
               disabled={loading}
               className="w-full flex items-center justify-center gap-2 rounded-2xl px-5 py-4 mt-6 transition-all duration-100 active:translate-y-1 disabled:opacity-60"
-              style={{ 
-                background: "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #cc5200 100%)",
+              style={{
+                background:
+                  "linear-gradient(180deg, #ff8533 0%, #ff6b00 30%, #cc5200 100%)",
                 boxShadow: "0 6px 0 #8a3500, 0 8px 20px rgba(255,107,0,0.4)",
               }}
               data-testid="submit-btn"
@@ -318,10 +327,7 @@ const BrokerLogin = () => {
           </form>
 
           {/* Back to Deal Card */}
-          <button
-            onClick={() => navigate("/")}
-            className="w-full text-center py-4 mt-4"
-          >
+          <button onClick={() => navigate("/")} className="w-full text-center py-4 mt-4">
             <span className="text-vest-gray text-sm hover:text-white transition-colors">
               ← Back to Deal Card
             </span>
