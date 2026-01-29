@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { 
-  Users, 
+import {
+  Users,
   Search,
   ChevronRight,
   Clock,
@@ -13,14 +13,14 @@ import {
   LogOut,
   UserPlus,
   Settings,
-  MessageCircle,
-  Bell
+  Bell,
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const BACKEND_URL =
+  (process.env.REACT_APP_BACKEND_URL || process.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const API = BACKEND_URL ? `${BACKEND_URL}/api` : "/api";
 
 // Status badge colors
 const STATUS_COLORS = {
@@ -31,34 +31,45 @@ const STATUS_COLORS = {
 
 const CRMDashboard = () => {
   const navigate = useNavigate();
+
   const [contacts, setContacts] = useState([]);
   const [tasks, setTasks] = useState([]);
-  const [notifications, setNotifications] = useState([]);
   const [notificationCount, setNotificationCount] = useState(0);
+
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [broker, setBroker] = useState(null);
 
   useEffect(() => {
     checkAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const checkAuth = async () => {
     const token = localStorage.getItem("vest_broker_token");
     const brokerInfo = localStorage.getItem("vest_broker_info");
-    
+
     if (!token) {
       navigate("/crm/login");
       return;
     }
 
+    // If you want to instantly show cached broker name before verify:
+    if (brokerInfo && !broker) {
+      try {
+        setBroker(JSON.parse(brokerInfo));
+      } catch {
+        // ignore parse errors
+      }
+    }
+
     // Verify token is still valid
     try {
       const response = await axios.get(`${API}/auth/verify`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       setBroker(response.data);
-      fetchData();
+      fetchData(token);
     } catch (error) {
       // Token invalid, redirect to login
       localStorage.removeItem("vest_broker_token");
@@ -67,22 +78,29 @@ const CRMDashboard = () => {
     }
   };
 
-  const fetchData = async () => {
+  const fetchData = async (tokenArg) => {
     setLoading(true);
-    const token = localStorage.getItem("vest_broker_token");
+    const token = tokenArg || localStorage.getItem("vest_broker_token");
+
     try {
       const [contactsRes, tasksRes, notifCountRes] = await Promise.all([
         axios.get(`${API}/contacts`),
         axios.get(`${API}/tasks?status=pending`),
-        axios.get(`${API}/notifications/count`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: { unread_count: 0 } }))
+        token
+          ? axios
+              .get(`${API}/notifications/count`, {
+                headers: { Authorization: `Bearer ${token}` },
+              })
+              .catch(() => ({ data: { unread_count: 0 } }))
+          : Promise.resolve({ data: { unread_count: 0 } }),
       ]);
+
       setContacts(contactsRes.data || []);
       setTasks(tasksRes.data || []);
       setNotificationCount(notifCountRes.data?.unread_count || 0);
     } catch (error) {
       console.error("Error fetching data:", error);
+      toast.error("Failed to load CRM data");
     } finally {
       setLoading(false);
     }
@@ -96,21 +114,21 @@ const CRMDashboard = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
+    if (!dateString) return "—";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
     });
   };
 
-  const filteredContacts = filter === "all" 
-    ? contacts 
-    : contacts.filter(c => c.status === filter);
+  const filteredContacts =
+    filter === "all" ? contacts : contacts.filter((c) => c.status === filter);
 
   const statusCounts = {
     all: contacts.length,
-    RESEARCHING: contacts.filter(c => c.status === "RESEARCHING").length,
-    SEARCHING: contacts.filter(c => c.status === "SEARCHING").length,
-    READY: contacts.filter(c => c.status === "READY").length,
+    RESEARCHING: contacts.filter((c) => c.status === "RESEARCHING").length,
+    SEARCHING: contacts.filter((c) => c.status === "SEARCHING").length,
+    READY: contacts.filter((c) => c.status === "READY").length,
   };
 
   if (loading && !broker) {
@@ -124,11 +142,7 @@ const CRMDashboard = () => {
   return (
     <div className="min-h-screen bg-vest-black">
       <div className="w-full max-w-2xl mx-auto px-4 py-6">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-        >
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
           {/* Header */}
           <header className="flex items-center justify-between mb-6">
             <div>
@@ -142,43 +156,57 @@ const CRMDashboard = () => {
                 )}
               </p>
             </div>
+
             <div className="flex items-center gap-2">
               {/* Notification Bell */}
-              {notificationCount > 0 && (
-                <div className="relative">
-                  <button
-                    className="p-2 rounded-lg bg-vest-orange/20 hover:bg-vest-orange/30 transition-colors"
-                    data-testid="notifications-btn"
-                  >
-                    <Bell size={18} className="text-vest-orange" />
+              <div className="relative">
+                <button
+                  className={`p-2 rounded-lg transition-colors ${
+                    notificationCount > 0
+                      ? "bg-vest-orange/20 hover:bg-vest-orange/30"
+                      : "bg-white/5 hover:bg-white/10"
+                  }`}
+                  data-testid="notifications-btn"
+                  type="button"
+                  onClick={() => toast.info("Notifications view coming next")}
+                  title="Notifications"
+                >
+                  <Bell size={18} className={notificationCount > 0 ? "text-vest-orange" : "text-vest-gray"} />
+                  {notificationCount > 0 && (
                     <span className="absolute -top-1 -right-1 w-5 h-5 bg-vest-orange text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                       {notificationCount}
                     </span>
-                  </button>
-                </div>
-              )}
+                  )}
+                </button>
+              </div>
+
               {broker?.role === "MASTER_OWNER" && (
                 <button
                   onClick={() => navigate("/crm/manage-brokers")}
                   className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
                   title="Manage Brokers"
                   data-testid="manage-brokers-btn"
+                  type="button"
                 >
                   <UserPlus size={18} className="text-vest-orange" />
                 </button>
               )}
+
               <button
-                onClick={fetchData}
+                onClick={() => fetchData()}
                 className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
                 data-testid="refresh-btn"
+                type="button"
               >
                 <RefreshCw size={18} className="text-vest-gray" />
               </button>
+
               <button
                 onClick={handleLogout}
                 className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
                 title="Logout"
                 data-testid="logout-btn"
+                type="button"
               >
                 <LogOut size={18} className="text-vest-gray" />
               </button>
@@ -192,17 +220,20 @@ const CRMDashboard = () => {
               { key: "READY", label: "Ready", count: statusCounts.READY, color: "text-green-400" },
               { key: "SEARCHING", label: "Searching", count: statusCounts.SEARCHING, color: "text-yellow-400" },
               { key: "RESEARCHING", label: "Research", count: statusCounts.RESEARCHING, color: "text-blue-400" },
-            ].map(stat => (
+            ].map((stat) => (
               <button
                 key={stat.key}
                 onClick={() => setFilter(stat.key)}
                 className={`p-3 rounded-xl text-center transition-all ${
-                  filter === stat.key 
-                    ? "bg-vest-orange/20 border-vest-orange" 
-                    : "bg-white/5 border-white/10 hover:bg-white/10"
+                  filter === stat.key ? "bg-vest-orange/20 border-vest-orange" : "bg-white/5 border-white/10 hover:bg-white/10"
                 }`}
-                style={{ border: `1px solid ${filter === stat.key ? 'rgba(255,107,0,0.5)' : 'rgba(255,255,255,0.1)'}` }}
+                style={{
+                  border: `1px solid ${
+                    filter === stat.key ? "rgba(255,107,0,0.5)" : "rgba(255,255,255,0.1)"
+                  }`,
+                }}
                 data-testid={`filter-${stat.key}`}
+                type="button"
               >
                 <p className={`font-heading text-xl font-bold ${stat.color}`}>{stat.count}</p>
                 <p className="text-vest-gray text-[10px] font-mono uppercase">{stat.label}</p>
@@ -220,18 +251,17 @@ const CRMDashboard = () => {
                 </h3>
               </div>
               <div className="space-y-2">
-                {tasks.slice(0, 3).map(task => (
-                  <div 
-                    key={task.id}
-                    className="flex items-center justify-between p-2 rounded-lg bg-black/30"
-                  >
+                {tasks.slice(0, 3).map((task) => (
+                  <div key={task.id} className="flex items-center justify-between p-2 rounded-lg bg-black/30">
                     <div>
                       <p className="text-white text-sm">{task.title}</p>
-                      <p className="text-vest-gray text-xs">{task.task_type?.replace(/_/g, ' ')}</p>
+                      <p className="text-vest-gray text-xs">{task.task_type?.replace(/_/g, " ")}</p>
                     </div>
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                      task.priority === 'high' ? 'bg-red-500/20 text-red-400' : 'bg-white/10 text-white/60'
-                    }`}>
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs font-medium ${
+                        task.priority === "high" ? "bg-red-500/20 text-red-400" : "bg-white/10 text-white/60"
+                      }`}
+                    >
                       {task.priority}
                     </span>
                   </div>
@@ -251,16 +281,17 @@ const CRMDashboard = () => {
 
             {filteredContacts.length > 0 ? (
               <div className="space-y-2">
-                {filteredContacts.map(contact => {
+                {filteredContacts.map((contact) => {
                   const statusConfig = STATUS_COLORS[contact.status] || STATUS_COLORS.RESEARCHING;
                   const StatusIcon = statusConfig.icon;
-                  
+
                   return (
                     <button
                       key={contact.id}
                       onClick={() => navigate(`/crm/contact/${contact.id}`)}
                       className="w-full flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all text-left"
                       data-testid={`contact-${contact.id}`}
+                      type="button"
                     >
                       <div className="flex items-center gap-3">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${statusConfig.bg}`}>
@@ -271,14 +302,11 @@ const CRMDashboard = () => {
                           <p className="text-vest-gray text-xs">{contact.email}</p>
                         </div>
                       </div>
+
                       <div className="flex items-center gap-2">
                         <div className="text-right">
-                          <span className={`text-xs font-medium ${statusConfig.text}`}>
-                            {statusConfig.label}
-                          </span>
-                          <p className="text-vest-gray/50 text-[10px]">
-                            {formatDate(contact.created_at)}
-                          </p>
+                          <span className={`text-xs font-medium ${statusConfig.text}`}>{statusConfig.label}</span>
+                          <p className="text-vest-gray/50 text-[10px]">{formatDate(contact.created_at)}</p>
                         </div>
                         <ChevronRight size={16} className="text-vest-gray" />
                       </div>
@@ -299,6 +327,7 @@ const CRMDashboard = () => {
             onClick={() => navigate("/")}
             className="w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 bg-white/5 border border-white/10 hover:bg-white/10 transition-all"
             data-testid="back-home-btn"
+            type="button"
           >
             <span className="text-vest-gray text-sm">Back to Deal Card</span>
           </button>
