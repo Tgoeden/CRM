@@ -124,8 +124,8 @@ const ReadyForNumbers = () => {
       
       setContactId(response.data.id);
       setContactName(response.data.name);
-      localStorage.setItem("vestContactId", response.data.id);
-      localStorage.setItem("vestContactName", response.data.name);
+      localStorage.setItem("vest_contact_id", response.data.id);
+      localStorage.setItem("vest_contact_name", response.data.name);
       setStep("checklist");
       toast.success("Great! Now let's get your details.");
     } catch (error) {
