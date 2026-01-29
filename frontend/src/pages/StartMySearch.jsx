@@ -35,8 +35,8 @@ const StartMySearch = () => {
       });
       
       setContactId(response.data.id);
-      localStorage.setItem("vestContactId", response.data.id);
-      localStorage.setItem("vestContactName", response.data.name);
+      localStorage.setItem("vest_contact_id", response.data.id);
+      localStorage.setItem("vest_contact_name", response.data.name);
       setStep("success");
       toast.success("Welcome aboard! Let's find your car.");
     } catch (error) {
