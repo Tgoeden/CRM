@@ -988,6 +988,427 @@ async def get_contact_activity(contact_id: str):
     return activities
 
 
+# ============== COMMUNICATION MODELS ==============
+
+class MessageType(str, Enum):
+    CLIENT_MESSAGE = "CLIENT_MESSAGE"
+    BROKER_RESPONSE = "BROKER_RESPONSE"
+
+class MessageCreate(BaseModel):
+    contact_id: str
+    content: str
+
+class BrokerMessageCreate(BaseModel):
+    contact_id: str
+    content: str
+
+class Message(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    contact_id: str
+    content: str
+    message_type: MessageType
+    deal_stage: Optional[str] = None  # Status at time of message
+    is_read: bool = False
+    requires_response: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MessageResponse(BaseModel):
+    id: str
+    contact_id: str
+    content: str
+    message_type: str
+    deal_stage: Optional[str] = None
+    is_read: bool
+    requires_response: bool
+    created_at: datetime
+
+class CallLogCreate(BaseModel):
+    contact_id: str
+
+class CallLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    contact_id: str
+    deal_stage: Optional[str] = None
+    direction: str = "client_to_broker"
+    call_completed: bool = False  # We never assume completion
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CallLogResponse(BaseModel):
+    id: str
+    contact_id: str
+    deal_stage: Optional[str] = None
+    direction: str
+    call_completed: bool
+    created_at: datetime
+
+class BrokerNotification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    type: str  # "NEW_MESSAGE", "CALL_ATTEMPT"
+    contact_id: str
+    contact_name: str
+    message_id: Optional[str] = None
+    is_read: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+# ============== COMMUNICATION API ROUTES ==============
+
+# Helper function to check pricing-related keywords
+def is_pricing_related(content: str) -> bool:
+    pricing_keywords = ['price', 'cost', 'payment', 'financing', 'rate', 'apr', 'monthly', 'down payment', 
+                       'how much', 'afford', 'budget', 'deal', 'offer', 'quote', 'numbers']
+    content_lower = content.lower()
+    return any(keyword in content_lower for keyword in pricing_keywords)
+
+
+@api_router.post("/messages", response_model=MessageResponse)
+async def send_client_message(input: MessageCreate):
+    """Client sends a message to Tim - logged, timestamped, immutable"""
+    
+    # Verify contact exists
+    contact = await db.contacts.find_one({"id": input.contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    # Get current deal stage
+    deal_stage = contact.get("status", "RESEARCHING")
+    
+    # Check if pricing-related and prerequisites missing
+    requires_checklist_redirect = False
+    if is_pricing_related(input.content):
+        # Check if checklist exists
+        checklist = await db.checklists.find_one({"contact_id": input.contact_id}, {"_id": 0})
+        if not checklist and deal_stage != "READY":
+            requires_checklist_redirect = True
+    
+    # Create message (always logged regardless of redirect)
+    message = Message(
+        contact_id=input.contact_id,
+        content=input.content,
+        message_type=MessageType.CLIENT_MESSAGE,
+        deal_stage=deal_stage,
+        requires_response=not requires_checklist_redirect  # Don't require response if redirected
+    )
+    
+    doc = message.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['message_type'] = doc['message_type'].value
+    
+    await db.messages.insert_one(doc)
+    
+    # Log activity
+    await log_activity(input.contact_id, "MESSAGE_SENT", f"Client sent message to broker")
+    
+    # Create broker notification only if response required
+    if message.requires_response:
+        notification = BrokerNotification(
+            type="NEW_MESSAGE",
+            contact_id=input.contact_id,
+            contact_name=contact.get("name", "Unknown"),
+            message_id=message.id
+        )
+        notif_doc = notification.model_dump()
+        notif_doc['created_at'] = notif_doc['created_at'].isoformat()
+        await db.broker_notifications.insert_one(notif_doc)
+    
+    response = MessageResponse(
+        id=message.id,
+        contact_id=message.contact_id,
+        content=message.content,
+        message_type=message.message_type.value,
+        deal_stage=message.deal_stage,
+        is_read=message.is_read,
+        requires_response=message.requires_response,
+        created_at=message.created_at
+    )
+    
+    # If requires checklist redirect, we return the message but frontend handles redirect
+    if requires_checklist_redirect:
+        # Mark in activity that redirect was triggered
+        await log_activity(input.contact_id, "CHECKLIST_REDIRECT", "Pricing question requires checklist completion first")
+    
+    return response
+
+
+@api_router.post("/messages/broker", response_model=MessageResponse)
+async def send_broker_response(input: BrokerMessageCreate, authorization: str = None):
+    """Broker responds to a client - logged, timestamped, immutable, does NOT advance deal"""
+    
+    # Verify broker is authenticated
+    broker = await get_current_broker(authorization)
+    if not broker:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    # Verify contact exists
+    contact = await db.contacts.find_one({"id": input.contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    # Get current deal stage
+    deal_stage = contact.get("status", "RESEARCHING")
+    
+    # Create broker response message
+    message = Message(
+        contact_id=input.contact_id,
+        content=input.content,
+        message_type=MessageType.BROKER_RESPONSE,
+        deal_stage=deal_stage,
+        is_read=False,
+        requires_response=False  # Broker responses don't require response
+    )
+    
+    doc = message.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['message_type'] = doc['message_type'].value
+    
+    await db.messages.insert_one(doc)
+    
+    # Log activity (does NOT advance deal stage)
+    await log_activity(input.contact_id, "BROKER_RESPONSE", f"Broker responded to client")
+    
+    # Mark any pending client messages as read
+    await db.messages.update_many(
+        {"contact_id": input.contact_id, "message_type": "CLIENT_MESSAGE", "is_read": False},
+        {"$set": {"is_read": True}}
+    )
+    
+    return MessageResponse(
+        id=message.id,
+        contact_id=message.contact_id,
+        content=message.content,
+        message_type=message.message_type.value,
+        deal_stage=message.deal_stage,
+        is_read=message.is_read,
+        requires_response=message.requires_response,
+        created_at=message.created_at
+    )
+
+
+@api_router.get("/messages/{contact_id}", response_model=List[MessageResponse])
+async def get_message_thread(contact_id: str):
+    """Get full conversation thread for a contact - chronologically ordered"""
+    
+    messages = await db.messages.find(
+        {"contact_id": contact_id}, 
+        {"_id": 0}
+    ).sort("created_at", 1).to_list(500)
+    
+    result = []
+    for msg in messages:
+        if isinstance(msg.get('created_at'), str):
+            msg['created_at'] = datetime.fromisoformat(msg['created_at'])
+        result.append(MessageResponse(**msg))
+    
+    return result
+
+
+@api_router.get("/messages/{contact_id}/unread-count")
+async def get_unread_message_count(contact_id: str):
+    """Get count of unread broker responses for a client"""
+    count = await db.messages.count_documents({
+        "contact_id": contact_id,
+        "message_type": "BROKER_RESPONSE",
+        "is_read": False
+    })
+    return {"unread_count": count}
+
+
+@api_router.patch("/messages/{message_id}/read")
+async def mark_message_read(message_id: str):
+    """Mark a message as read"""
+    result = await db.messages.update_one(
+        {"id": message_id},
+        {"$set": {"is_read": True}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Message not found")
+    
+    return {"success": True}
+
+
+@api_router.post("/calls", response_model=CallLogResponse)
+async def log_call_attempt(input: CallLogCreate):
+    """Log a call attempt from client to broker - does NOT assume completion"""
+    
+    # Verify contact exists
+    contact = await db.contacts.find_one({"id": input.contact_id}, {"_id": 0})
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
+    # Get current deal stage
+    deal_stage = contact.get("status", "RESEARCHING")
+    
+    # Create call log
+    call_log = CallLog(
+        contact_id=input.contact_id,
+        deal_stage=deal_stage,
+        direction="client_to_broker",
+        call_completed=False  # Never assume completion
+    )
+    
+    doc = call_log.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.call_logs.insert_one(doc)
+    
+    # Log activity
+    await log_activity(input.contact_id, "CALL_ATTEMPTED", f"Client initiated call to broker (Stage: {deal_stage})")
+    
+    # Create broker notification
+    notification = BrokerNotification(
+        type="CALL_ATTEMPT",
+        contact_id=input.contact_id,
+        contact_name=contact.get("name", "Unknown")
+    )
+    notif_doc = notification.model_dump()
+    notif_doc['created_at'] = notif_doc['created_at'].isoformat()
+    await db.broker_notifications.insert_one(notif_doc)
+    
+    return CallLogResponse(
+        id=call_log.id,
+        contact_id=call_log.contact_id,
+        deal_stage=call_log.deal_stage,
+        direction=call_log.direction,
+        call_completed=call_log.call_completed,
+        created_at=call_log.created_at
+    )
+
+
+@api_router.get("/calls/{contact_id}", response_model=List[CallLogResponse])
+async def get_call_logs(contact_id: str):
+    """Get all call logs for a contact"""
+    
+    calls = await db.call_logs.find(
+        {"contact_id": contact_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    result = []
+    for call in calls:
+        if isinstance(call.get('created_at'), str):
+            call['created_at'] = datetime.fromisoformat(call['created_at'])
+        result.append(CallLogResponse(**call))
+    
+    return result
+
+
+# ============== BROKER NOTIFICATION ROUTES ==============
+
+@api_router.get("/notifications")
+async def get_broker_notifications(authorization: str = None, unread_only: bool = False):
+    """Get broker notifications - requires authentication"""
+    
+    broker = await get_current_broker(authorization)
+    if not broker:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    query = {}
+    if unread_only:
+        query["is_read"] = False
+    
+    notifications = await db.broker_notifications.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    for notif in notifications:
+        if isinstance(notif.get('created_at'), str):
+            notif['created_at'] = datetime.fromisoformat(notif['created_at'])
+    
+    return notifications
+
+
+@api_router.get("/notifications/count")
+async def get_notification_count(authorization: str = None):
+    """Get count of unread notifications"""
+    
+    broker = await get_current_broker(authorization)
+    if not broker:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    count = await db.broker_notifications.count_documents({"is_read": False})
+    return {"unread_count": count}
+
+
+@api_router.patch("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str, authorization: str = None):
+    """Mark a notification as read"""
+    
+    broker = await get_current_broker(authorization)
+    if not broker:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    result = await db.broker_notifications.update_one(
+        {"id": notification_id},
+        {"$set": {"is_read": True}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    
+    return {"success": True}
+
+
+@api_router.patch("/notifications/read-all")
+async def mark_all_notifications_read(authorization: str = None):
+    """Mark all notifications as read"""
+    
+    broker = await get_current_broker(authorization)
+    if not broker:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    await db.broker_notifications.update_many(
+        {"is_read": False},
+        {"$set": {"is_read": True}}
+    )
+    
+    return {"success": True}
+
+
+# ============== COMMUNICATION STATS FOR CRM ==============
+
+@api_router.get("/contacts/{contact_id}/communication-summary")
+async def get_communication_summary(contact_id: str):
+    """Get communication summary for a contact - for CRM dashboard"""
+    
+    # Count messages
+    total_messages = await db.messages.count_documents({"contact_id": contact_id})
+    client_messages = await db.messages.count_documents({"contact_id": contact_id, "message_type": "CLIENT_MESSAGE"})
+    broker_responses = await db.messages.count_documents({"contact_id": contact_id, "message_type": "BROKER_RESPONSE"})
+    unread_client_messages = await db.messages.count_documents({
+        "contact_id": contact_id, 
+        "message_type": "CLIENT_MESSAGE",
+        "is_read": False
+    })
+    
+    # Count calls
+    total_calls = await db.call_logs.count_documents({"contact_id": contact_id})
+    
+    # Get last message
+    last_message = await db.messages.find_one(
+        {"contact_id": contact_id},
+        {"_id": 0},
+        sort=[("created_at", -1)]
+    )
+    
+    if last_message and isinstance(last_message.get('created_at'), str):
+        last_message['created_at'] = datetime.fromisoformat(last_message['created_at'])
+    
+    return {
+        "total_messages": total_messages,
+        "client_messages": client_messages,
+        "broker_responses": broker_responses,
+        "unread_client_messages": unread_client_messages,
+        "total_calls": total_calls,
+        "last_message": last_message,
+        "has_pending_response": unread_client_messages > 0
+    }
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
