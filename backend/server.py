@@ -624,6 +624,199 @@ async def update_broker_task(task_id: str, status: str):
     
     return {"message": f"Task updated to {status}"}
 
+
+# ============== BROKER AUTHENTICATION ROUTES ==============
+
+@api_router.post("/auth/setup-master", response_model=TokenResponse)
+async def setup_master_owner(input: BrokerCreate):
+    """One-time setup for master owner - only works if no master exists"""
+    # Check if master owner already exists
+    existing_master = await db.brokers.find_one({"role": BrokerRole.MASTER_OWNER.value}, {"_id": 0})
+    if existing_master:
+        raise HTTPException(status_code=400, detail="Master owner already exists. Use login instead.")
+    
+    # Create master owner
+    broker = BrokerUser(
+        name=input.name,
+        email=input.email,
+        phone=input.phone,
+        role=BrokerRole.MASTER_OWNER
+    )
+    
+    doc = broker.model_dump()
+    doc['password_hash'] = hash_password(input.password)
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['role'] = doc['role'].value
+    
+    await db.brokers.insert_one(doc)
+    
+    # Create token
+    token = create_jwt_token(broker.id, broker.role.value)
+    
+    return TokenResponse(
+        access_token=token,
+        broker=BrokerResponse(
+            id=broker.id,
+            name=broker.name,
+            email=broker.email,
+            phone=broker.phone,
+            role=broker.role.value,
+            is_active=broker.is_active,
+            created_at=broker.created_at
+        )
+    )
+
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def broker_login(input: BrokerLogin):
+    """Broker login"""
+    broker = await db.brokers.find_one({"email": input.email}, {"_id": 0})
+    
+    if not broker:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    if not verify_password(input.password, broker.get('password_hash', '')):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    if not broker.get('is_active'):
+        raise HTTPException(status_code=401, detail="Account is deactivated")
+    
+    # Update last login
+    await db.brokers.update_one(
+        {"id": broker["id"]},
+        {"$set": {"last_login": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    # Create token
+    token = create_jwt_token(broker["id"], broker["role"])
+    
+    if isinstance(broker.get('created_at'), str):
+        broker['created_at'] = datetime.fromisoformat(broker['created_at'])
+    
+    return TokenResponse(
+        access_token=token,
+        broker=BrokerResponse(
+            id=broker["id"],
+            name=broker["name"],
+            email=broker["email"],
+            phone=broker.get("phone"),
+            role=broker["role"],
+            is_active=broker["is_active"],
+            created_at=broker["created_at"]
+        )
+    )
+
+@api_router.get("/auth/me", response_model=BrokerResponse)
+async def get_current_broker_info(authorization: str = None):
+    """Get current logged in broker info"""
+    from fastapi import Header
+    
+@api_router.get("/auth/verify")
+async def verify_token(authorization: str = None):
+    """Verify if token is valid"""
+    if not authorization:
+        raise HTTPException(status_code=401, detail="No authorization header")
+    
+    broker = await get_current_broker(authorization)
+    if not broker:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    if isinstance(broker.get('created_at'), str):
+        broker['created_at'] = datetime.fromisoformat(broker['created_at'])
+    
+    return BrokerResponse(
+        id=broker["id"],
+        name=broker["name"],
+        email=broker["email"],
+        phone=broker.get("phone"),
+        role=broker["role"],
+        is_active=broker["is_active"],
+        created_at=broker["created_at"]
+    )
+
+@api_router.post("/auth/create-broker", response_model=BrokerResponse)
+async def create_broker(input: BrokerCreate, authorization: str = None):
+    """Create a new broker (Master owner only)"""
+    current_broker = await get_current_broker(authorization)
+    
+    if not current_broker or current_broker.get("role") != BrokerRole.MASTER_OWNER.value:
+        raise HTTPException(status_code=403, detail="Only master owner can create brokers")
+    
+    # Check if email already exists
+    existing = await db.brokers.find_one({"email": input.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create broker
+    broker = BrokerUser(
+        name=input.name,
+        email=input.email,
+        phone=input.phone,
+        role=BrokerRole.BROKER,
+        created_by=current_broker["id"]
+    )
+    
+    doc = broker.model_dump()
+    doc['password_hash'] = hash_password(input.password)
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['role'] = doc['role'].value
+    
+    await db.brokers.insert_one(doc)
+    
+    return BrokerResponse(
+        id=broker.id,
+        name=broker.name,
+        email=broker.email,
+        phone=broker.phone,
+        role=broker.role.value,
+        is_active=broker.is_active,
+        created_at=broker.created_at
+    )
+
+@api_router.get("/auth/brokers", response_model=List[BrokerResponse])
+async def get_all_brokers(authorization: str = None):
+    """Get all brokers (Master owner only)"""
+    current_broker = await get_current_broker(authorization)
+    
+    if not current_broker or current_broker.get("role") != BrokerRole.MASTER_OWNER.value:
+        raise HTTPException(status_code=403, detail="Only master owner can view all brokers")
+    
+    brokers = await db.brokers.find({}, {"_id": 0, "password_hash": 0}).to_list(100)
+    
+    result = []
+    for b in brokers:
+        if isinstance(b.get('created_at'), str):
+            b['created_at'] = datetime.fromisoformat(b['created_at'])
+        result.append(BrokerResponse(**b))
+    
+    return result
+
+@api_router.patch("/auth/brokers/{broker_id}/toggle")
+async def toggle_broker_status(broker_id: str, authorization: str = None):
+    """Activate/deactivate a broker (Master owner only)"""
+    current_broker = await get_current_broker(authorization)
+    
+    if not current_broker or current_broker.get("role") != BrokerRole.MASTER_OWNER.value:
+        raise HTTPException(status_code=403, detail="Only master owner can manage brokers")
+    
+    broker = await db.brokers.find_one({"id": broker_id}, {"_id": 0})
+    if not broker:
+        raise HTTPException(status_code=404, detail="Broker not found")
+    
+    # Can't deactivate master owner
+    if broker.get("role") == BrokerRole.MASTER_OWNER.value:
+        raise HTTPException(status_code=400, detail="Cannot deactivate master owner")
+    
+    new_status = not broker.get("is_active", True)
+    await db.brokers.update_one({"id": broker_id}, {"$set": {"is_active": new_status}})
+    
+    return {"message": f"Broker {'activated' if new_status else 'deactivated'}", "is_active": new_status}
+
+@api_router.get("/auth/check-master")
+async def check_master_exists():
+    """Check if master owner exists (for initial setup)"""
+    existing_master = await db.brokers.find_one({"role": BrokerRole.MASTER_OWNER.value}, {"_id": 0})
+    return {"master_exists": existing_master is not None}
+
 # Contacts
 @api_router.get("/contacts", response_model=List[Contact])
 async def get_all_contacts():
