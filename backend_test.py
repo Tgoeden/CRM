@@ -227,6 +227,151 @@ class VestAPITester:
         print(f"✅ Activity log entries: {len(activities)}")
         return True
 
+    def test_a2_checklist_creation(self):
+        """Test A2 Checklist creation and broker task generation"""
+        print("\n📋 TESTING A2 CHECKLIST CREATION")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test A2 checklist")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Create comprehensive A2 checklist data
+        checklist_data = {
+            "contact_id": contact_id,
+            "street_address": "123 Test Street",
+            "city": "Denver",
+            "state": "CO",
+            "zip_code": "80301",
+            "vehicle_condition": "EITHER",
+            "vehicle_types": ["car", "suv", "truck"],
+            "budget_range": "35k-50k",
+            "payment_expectation": "450",
+            "money_down": "5000",
+            "timeline": "WITHIN_30_DAYS",
+            "has_trade_in": True,
+            "specific_vehicle": "2024 Toyota Tacoma TRD Pro",
+            "special_requests": "Prefer red or black color"
+        }
+        
+        success, checklist = self.run_test("Create A2 Checklist", "POST", "checklist", 200, checklist_data)
+        if not success:
+            return False
+            
+        # Verify checklist structure
+        required_fields = ['id', 'contact_id', 'street_address', 'city', 'state', 'zip_code', 
+                          'vehicle_condition', 'vehicle_types', 'budget_range', 'payment_expectation',
+                          'money_down', 'timeline', 'has_trade_in', 'is_complete']
+        
+        for field in required_fields:
+            if field not in checklist:
+                print(f"❌ Checklist missing required field: {field}")
+                return False
+                
+        print("✅ A2 Checklist created with all required fields")
+        
+        # Verify contact status was updated to READY
+        success, updated_contact = self.run_test(f"Verify Contact Status Updated", "GET", f"contacts/{contact_id}", 200)
+        if not success:
+            return False
+            
+        if updated_contact.get('status') != 'READY':
+            print(f"❌ Expected contact status READY after checklist, got {updated_contact.get('status')}")
+            return False
+            
+        print("✅ Contact status correctly updated to READY")
+        
+        return True
+
+    def test_a2_checklist_retrieval(self):
+        """Test A2 Checklist retrieval"""
+        print("\n🔍 TESTING A2 CHECKLIST RETRIEVAL")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test checklist retrieval")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        success, checklist = self.run_test(f"Get A2 Checklist", "GET", f"checklist/{contact_id}", 200)
+        if not success:
+            return False
+            
+        print(f"✅ Retrieved checklist for contact {contact_id}")
+        
+        # Test invalid contact ID
+        success, _ = self.run_test("Get Invalid Checklist", "GET", "checklist/invalid-id", 404)
+        return success
+
+    def test_broker_tasks(self):
+        """Test broker task creation and retrieval"""
+        print("\n📋 TESTING BROKER TASKS")
+        
+        # Get all broker tasks
+        success, tasks = self.run_test("Get All Broker Tasks", "GET", "tasks", 200)
+        if not success:
+            return False
+            
+        print(f"✅ Retrieved {len(tasks)} broker tasks")
+        
+        # Check if we have any A2_REVIEW tasks (should be created after checklist submission)
+        a2_review_tasks = [task for task in tasks if task.get('task_type') == 'A2_REVIEW']
+        if a2_review_tasks:
+            print(f"✅ Found {len(a2_review_tasks)} A2_REVIEW tasks")
+            
+            # Test updating task status
+            task_id = a2_review_tasks[0]['id']
+            success, result = self.run_test("Update Task Status", "PATCH", f"tasks/{task_id}?status=completed", 200)
+            if not success:
+                return False
+                
+            print("✅ Task status updated successfully")
+        
+        return True
+
+    def test_a2_checklist_validation(self):
+        """Test A2 Checklist validation with missing fields"""
+        print("\n❌ TESTING A2 CHECKLIST VALIDATION")
+        
+        if not self.created_contacts:
+            print("❌ No contacts created to test validation")
+            return False
+            
+        contact_id = self.created_contacts[0]
+        
+        # Test with missing required fields
+        incomplete_data = {
+            "contact_id": contact_id,
+            "street_address": "123 Test Street",
+            # Missing other required fields
+        }
+        
+        success, _ = self.run_test("Create Incomplete Checklist", "POST", "checklist", 422, incomplete_data)
+        if not success:
+            print("❌ Expected validation error for incomplete checklist")
+            return False
+            
+        print("✅ Validation correctly rejected incomplete checklist")
+        
+        # Test with invalid contact ID
+        invalid_data = {
+            "contact_id": "invalid-contact-id",
+            "street_address": "123 Test Street",
+            "city": "Denver",
+            "state": "CO",
+            "zip_code": "80301",
+            "vehicle_condition": "NEW",
+            "vehicle_types": ["car"],
+            "budget_range": "20k-35k",
+            "payment_expectation": "300",
+            "money_down": "0",
+            "timeline": "ASAP",
+            "has_trade_in": False
+        }
+        
+        success, _ = self.run_test("Create Checklist Invalid Contact", "POST", "checklist", 404, invalid_data)
+        return success
+
 def main():
     print("🚗 The VEST API Testing Suite")
     print("=" * 50)
