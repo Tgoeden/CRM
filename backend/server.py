@@ -90,9 +90,9 @@ class EducationTopic(BaseModel):
     icon: str
 
 
-# ============== EDUCATION CONTENT ==============
+# ============== EDUCATION CONTENT (DEFAULT - Can be overridden by database) ==============
 
-EDUCATION_TOPICS = [
+DEFAULT_EDUCATION_TOPICS = [
     {
         "id": "what-is-broker",
         "title": "What is a Car Broker?",
@@ -158,6 +158,22 @@ EDUCATION_TOPICS = [
         "icon": "help-circle"
     }
 ]
+
+# Models for Education Topic CRUD
+class EducationTopicCreate(BaseModel):
+    id: str
+    title: str
+    subtitle: str
+    content: str
+    order: int
+    icon: str = "help-circle"
+
+class EducationTopicUpdate(BaseModel):
+    title: Optional[str] = None
+    subtitle: Optional[str] = None
+    content: Optional[str] = None
+    order: Optional[int] = None
+    icon: Optional[str] = None
 
 
 # ============== HELPER FUNCTIONS ==============
