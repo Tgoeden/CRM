@@ -40,6 +40,18 @@ class PauseType(str, Enum):
     LIGHT_TOUCH = "LIGHT_TOUCH"
     TEMPORARY_HOLD = "TEMPORARY_HOLD"
 
+class VehicleCondition(str, Enum):
+    NEW = "NEW"
+    USED = "USED"
+    EITHER = "EITHER"
+
+class Timeline(str, Enum):
+    ASAP = "ASAP"
+    WITHIN_2_WEEKS = "WITHIN_2_WEEKS"
+    WITHIN_30_DAYS = "WITHIN_30_DAYS"
+    ONE_TO_THREE_MONTHS = "ONE_TO_THREE_MONTHS"
+    JUST_EXPLORING = "JUST_EXPLORING"
+
 
 # ============== MODELS ==============
 
