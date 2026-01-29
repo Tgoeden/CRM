@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { 
@@ -13,10 +13,13 @@ import {
   Route,
   Trophy,
   HelpCircle,
-  ArrowRight
+  ArrowRight,
+  Loader2
 } from "lucide-react";
+import axios from "axios";
 
-const BROKER_NAME = "Tim";
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 // Icon mapping
 const iconMap = {
@@ -30,69 +33,26 @@ const iconMap = {
   "help-circle": HelpCircle
 };
 
-// Education content (matches backend)
-const EDUCATION_TOPICS = [
-  {
-    id: "what-is-broker",
-    title: "What is a Car Broker?",
-    subtitle: "Your personal car buying expert",
-    content: "A car broker is your personal representative in the car buying process. Unlike salespeople who work for dealerships, I work for YOU. My job is to find exactly what you want at the best possible price, handle all negotiations, and make the process stress-free.",
-    icon: "user-check"
-  },
-  {
-    id: "broker-vs-dealer",
-    title: "Broker vs. Dealership",
-    subtitle: "Why skip the runaround",
-    content: "At a dealership, you're one of hundreds of customers and the salesperson's goal is to maximize dealer profit. With a broker, you get personalized attention, access to multiple dealers competing for your business, and someone negotiating in YOUR best interest—not theirs.",
-    icon: "scale"
-  },
-  {
-    id: "save-time-money",
-    title: "Save Time, Money & Stress",
-    subtitle: "The broker advantage",
-    content: "Stop spending weekends visiting dealership after dealership. I do the legwork—searching inventory, negotiating prices, and handling paperwork. Most clients save $2,000-$5,000 and dozens of hours. You tell me what you want, and I deliver it.",
-    icon: "clock"
-  },
-  {
-    id: "hidden-costs",
-    title: "Hidden Dealership Costs",
-    subtitle: "What they don't tell you",
-    content: "Dealer doc fees, add-ons you didn't ask for, inflated interest rates, unnecessary warranties—dealerships have dozens of ways to increase their profit at your expense. I know every trick and make sure you only pay for what you actually need.",
-    icon: "alert-triangle"
-  },
-  {
-    id: "financing-truth",
-    title: "How Financing Really Works",
-    subtitle: "Dealer markup vs. real rates",
-    content: "Dealerships often mark up your interest rate by 1-2% and pocket the difference. That can cost you thousands over the life of a loan. I help you understand your true credit position and find financing that actually works for you—not against you.",
-    icon: "percent"
-  },
-  {
-    id: "what-to-expect",
-    title: "Working with The VEST",
-    subtitle: "Your journey, your pace",
-    content: `Here's how it works: Tell me what you're looking for. I search, negotiate, and present options. You decide—no pressure, ever. When you're ready, I handle everything from purchase to delivery. You stay in control the entire time.`,
-    icon: "road"
-  },
-  {
-    id: "success-stories",
-    title: "Real Client Wins",
-    subtitle: "See what's possible",
-    content: "Last month, I saved a client $4,200 on a new truck and found them 0.9% financing when the dealer offered 4.9%. Another client wanted a specific color combo—I found it three states away and had it delivered to their door. This is what I do.",
-    icon: "trophy"
-  },
-  {
-    id: "faq",
-    title: "Common Questions",
-    subtitle: "Everything you want to know",
-    content: "How do I get paid? Through the dealer, not you. Is there any obligation? None—you move forward only when ready. Can you find any car? New, used, or specialty—if it exists, I can find it. What if I change my mind? No problem. This is YOUR deal.",
-    icon: "help-circle"
-  }
-];
-
 const JustResearching = () => {
   const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [topics, setTopics] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch education topics from API
+  useEffect(() => {
+    const fetchTopics = async () => {
+      try {
+        const response = await axios.get(`${API}/education`);
+        setTopics(response.data);
+      } catch (error) {
+        console.error("Error fetching education topics:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTopics();
+  }, []);
 
   const nextTopic = () => {
     if (currentIndex < EDUCATION_TOPICS.length - 1) {
