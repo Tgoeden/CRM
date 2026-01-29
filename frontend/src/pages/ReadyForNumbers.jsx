@@ -174,7 +174,7 @@ const ReadyForNumbers = () => {
         ...checklistData
       });
       
-      localStorage.setItem("vestContactStatus", "READY");
+      localStorage.setItem("vest_contact_status", "READY");
       setStep("success");
       toast.success("You're at the front of the line!");
     } catch (error) {
