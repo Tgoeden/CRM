@@ -36,21 +36,21 @@ const HomeScreen = () => {
         }}
       />
 
-      {/* Text directly on the radio/infotainment screen */}
+      {/* Text directly on the radio/infotainment screen - positioned in black area */}
       <div 
         className="absolute pointer-events-none flex flex-col items-center justify-center"
         style={{
-          top: "31%",
+          top: "33%",
           left: "50%",
           transform: "translateX(-50%)",
-          width: "220px",
-          height: "60px",
+          width: "180px",
+          height: "50px",
         }}
       >
-        <p className="font-heading text-base font-bold text-green-400 mb-2 text-center" style={{ textShadow: "0 0 10px rgba(74,222,128,0.7)" }}>
+        <p className="font-heading text-sm font-bold text-green-400 mb-1 text-center leading-tight" style={{ textShadow: "0 0 10px rgba(74,222,128,0.7)" }}>
           You're in control of this deal.
         </p>
-        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-green-400/90 font-mono">
+        <div className="flex flex-wrap justify-center gap-x-2 gap-y-0 text-[8px] text-green-400/90 font-mono">
           <span>● Your pace</span>
           <span>● No pressure</span>
           <span>● Real answers</span>
