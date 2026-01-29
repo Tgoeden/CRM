@@ -707,6 +707,24 @@ const ReadyForNumbers = () => {
             data-testid="special-requests-input"
           />
         </div>
+
+        {/* General Comments Box */}
+        <div>
+          <p className="text-vest-orange text-xs font-mono uppercase tracking-wider mb-2 flex items-center gap-2">
+            <AlertCircle size={14} /> Additional Comments
+          </p>
+          <p className="text-vest-gray text-xs mb-2">
+            Anything else I should know? Add any info that helps me serve you better.
+          </p>
+          <textarea
+            value={checklistData.comments}
+            onChange={(e) => setChecklistData({ ...checklistData, comments: e.target.value })}
+            placeholder="Additional information, questions, or anything else you'd like to share..."
+            rows={4}
+            className="w-full px-3 py-2.5 rounded-lg bg-[#0a0a0a] border border-vest-orange/30 text-white text-sm outline-none resize-none"
+            data-testid="comments-input"
+          />
+        </div>
       </div>
 
       {/* Submit Button */}
