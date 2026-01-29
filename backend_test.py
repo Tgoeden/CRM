@@ -387,6 +387,10 @@ def main():
         ("Status Advancement", tester.test_contact_status_advancement),
         ("Contact Updates", tester.test_contact_updates),
         ("Activity Logs", tester.test_activity_logs),
+        ("A2 Checklist Creation", tester.test_a2_checklist_creation),
+        ("A2 Checklist Retrieval", tester.test_a2_checklist_retrieval),
+        ("Broker Tasks", tester.test_broker_tasks),
+        ("A2 Checklist Validation", tester.test_a2_checklist_validation),
     ]
     
     failed_tests = []
