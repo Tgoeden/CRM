@@ -282,6 +282,50 @@ class BrokerTask(BaseModel):
     completed_at: Optional[datetime] = None
 
 
+# ============== BROKER AUTHENTICATION MODELS ==============
+
+class BrokerRole(str, Enum):
+    MASTER_OWNER = "MASTER_OWNER"
+    BROKER = "BROKER"
+
+class BrokerCreate(BaseModel):
+    name: str
+    email: EmailStr
+    password: str
+    phone: Optional[str] = None
+
+class BrokerLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class BrokerUser(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: str
+    phone: Optional[str] = None
+    role: BrokerRole = BrokerRole.BROKER
+    is_active: bool = True
+    created_by: Optional[str] = None  # Master owner who created this broker
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_login: Optional[datetime] = None
+
+class BrokerResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    phone: Optional[str] = None
+    role: str
+    is_active: bool
+    created_at: datetime
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    broker: BrokerResponse
+
+
 # ============== HELPER FUNCTIONS ==============
 
 def get_crm_tag(status: ClientStatus) -> str:
