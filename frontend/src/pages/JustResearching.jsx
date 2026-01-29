@@ -119,7 +119,7 @@ const JustResearching = () => {
 
           {/* Progress Dots */}
           <div className="flex justify-center gap-2 mb-6">
-            {EDUCATION_TOPICS.map((_, idx) => (
+            {topics.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
