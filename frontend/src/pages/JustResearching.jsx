@@ -176,7 +176,7 @@ const JustResearching = () => {
 
                 {/* Card Counter */}
                 <p className="text-vest-gray/60 font-mono text-xs mt-4 text-center">
-                  {currentIndex + 1} of {EDUCATION_TOPICS.length}
+                  {currentIndex + 1} of {topics.length}
                 </p>
               </motion.div>
             </AnimatePresence>
@@ -201,13 +201,13 @@ const JustResearching = () => {
 
               <button
                 onClick={nextTopic}
-                disabled={currentIndex === EDUCATION_TOPICS.length - 1}
+                disabled={currentIndex === topics.length - 1}
                 className={`flex-1 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 transition-all duration-100 ${
-                  currentIndex === EDUCATION_TOPICS.length - 1 ? "opacity-40" : "active:translate-y-1"
+                  currentIndex === topics.length - 1 ? "opacity-40" : "active:translate-y-1"
                 }`}
                 style={{ 
                   background: "linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%)",
-                  boxShadow: currentIndex === EDUCATION_TOPICS.length - 1 ? "none" : "0 6px 0 #000, 0 8px 16px rgba(0,0,0,0.4)",
+                  boxShadow: currentIndex === topics.length - 1 ? "none" : "0 6px 0 #000, 0 8px 16px rgba(0,0,0,0.4)",
                 }}
                 data-testid="next-btn"
               >
