@@ -336,6 +336,58 @@ def get_crm_tag(status: ClientStatus) -> str:
     }
     return tags.get(status, "early-stage")
 
+def hash_password(password: str) -> str:
+    """Hash password with salt"""
+    salt = secrets.token_hex(16)
+    hashed = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
+    return f"{salt}:{hashed.hex()}"
+
+def verify_password(password: str, hashed: str) -> bool:
+    """Verify password against hash"""
+    try:
+        salt, stored_hash = hashed.split(':')
+        new_hash = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
+        return new_hash.hex() == stored_hash
+    except:
+        return False
+
+def create_jwt_token(broker_id: str, role: str) -> str:
+    """Create JWT token for broker"""
+    payload = {
+        "broker_id": broker_id,
+        "role": role,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS),
+        "iat": datetime.now(timezone.utc)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def verify_jwt_token(token: str) -> Optional[dict]:
+    """Verify and decode JWT token"""
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        return None
+    except jwt.InvalidTokenError:
+        return None
+
+async def get_current_broker(authorization: str = None) -> Optional[dict]:
+    """Get current broker from Authorization header"""
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    
+    token = authorization.replace("Bearer ", "")
+    payload = verify_jwt_token(token)
+    
+    if not payload:
+        return None
+    
+    broker = await db.brokers.find_one({"id": payload["broker_id"]}, {"_id": 0})
+    if not broker or not broker.get("is_active"):
+        return None
+    
+    return broker
+
 def get_status_from_entry_path(entry_path: str) -> ClientStatus:
     paths = {
         "just-researching": ClientStatus.RESEARCHING,
